@@ -2294,6 +2294,11 @@ pub const EN: &[(&str, &str)] = &[
     ("Ana sayfaya dön", "Go to Home"),
     ("Ekle:", "Insert:"),
     ("Köşe yuvarlaklığı", "Corner roundness"),
+    ("Köşeler dik (kare)", "Square corners"),
+    (
+        "Arayüzün bütün köşeleri düz olur: kartlar, düğmeler, menüler, kutular ve pencere çerçeveleri. Kapalıyken köşeler özgün hâlinde, yuvarlak kalır.",
+        "Every corner of the interface is square: cards, buttons, menus, boxes and the window frames. Off, the corners stay as they always were, round.",
+    ),
     ("Önizleme boyutu", "Preview size"),
     ("Her zaman klasik Windows menüsü", "Always the classic Windows menu"),
     ("Shift+sağ tık Windows'un klasik menüsünü açsın", "Shift+right-click opens Windows' classic menu"),

@@ -313,7 +313,7 @@ impl Preview {
                 .size_full()
                 .overflow_y_scroll()
                 .p_4()
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .bg(p.content_bg)
                 .text_sm()
                 // (right-to-left lines and Markdown blocks are drawn by `rtl_markdown`: the toolkit lays them out left to right)
@@ -667,7 +667,7 @@ impl Preview {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .rounded_full()
+                    .rounded(crate::theme::radius_full())
                     .bg(p.accent)
                     .cursor_pointer()
                     .hover(|s| s.opacity(0.85))
@@ -687,9 +687,9 @@ impl Preview {
                         div()
                             .w_full()
                             .h(px(4.))
-                            .rounded_full()
+                            .rounded(crate::theme::radius_full())
                             .bg(p.pressed)
-                            .child(div().h_full().rounded_full().bg(p.accent).w(relative(frac))),
+                            .child(div().h_full().rounded(crate::theme::radius_full()).bg(p.accent).w(relative(frac))),
                     )
                     .child(
                         canvas(
@@ -1089,7 +1089,7 @@ fn render_extra_sized(p: &Palette, x: &Extra, tall: bool) -> AnyElement {
                 .overflow_y_scroll()
                 .p_2()
                 .gap_1()
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .bg(p.tile_bg)
                 .border_1()
                 .border_color(p.border)
@@ -1158,7 +1158,7 @@ impl Render for Preview {
                 .w_full()
                 .h(px(232.))
                 .flex_shrink_0()
-                .rounded(theme::RADIUS)
+                .rounded(crate::theme::radius())
                 .bg(gpui_kit::black())
                 .child(
                     canvas(
@@ -1177,7 +1177,7 @@ impl Render for Preview {
             div()
                 .w_full()
                 .map(|d| if fill { d.flex_1().min_h(px(232.)) } else { d.h(px(420.)) })
-                .rounded(theme::RADIUS)
+                .rounded(crate::theme::radius())
                 .bg(p.hover)
                 .child(
                     canvas(
@@ -1218,7 +1218,7 @@ impl Render for Preview {
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(theme::RADIUS)
+                .rounded(crate::theme::radius())
                 .bg(p.hover)
                 .child(visual)
                 .into_any_element()
@@ -1245,7 +1245,7 @@ impl Render for Preview {
                         .max_h(px(if text_only { 640. } else { 360. }))
                         .overflow_y_scroll()
                         .p_2()
-                        .rounded(theme::RADIUS_SM)
+                        .rounded(crate::theme::radius_sm())
                         .bg(p.tile_bg)
                         .border_1()
                         .border_color(p.border)
@@ -1276,7 +1276,7 @@ impl Render for Preview {
                     .id("folder-size-btn")
                     .px_3()
                     .py_1p5()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .bg(p.hover)
                     .hover(|s| s.bg(p.pressed))
                     .cursor_pointer()
@@ -1295,7 +1295,7 @@ impl Render for Preview {
                     .id("hash-btn")
                     .px_3()
                     .py_1p5()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .bg(p.hover)
                     .hover(|s| s.bg(p.pressed))
                     .cursor_pointer()

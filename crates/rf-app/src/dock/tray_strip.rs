@@ -581,7 +581,7 @@ fn picture_of(st: &TrayState, i: usize, size: f32, scale: f32, pal: Palette) -> 
     div()
         .size(px(size))
         .flex_shrink_0()
-        .rounded(px(size * 0.24))
+        .rounded(crate::theme::corner(px(size * 0.24)))
         .bg(pal.placeholder_fill().hsla())
         .flex()
         .items_center()
@@ -639,7 +639,7 @@ pub fn strip_element(pal: Palette, cx: &App) -> Option<AnyElement> {
             .flex()
             .items_center()
             .justify_center()
-            .rounded(px(6. * k))
+            .rounded(crate::theme::corner(px(6. * k)))
             .border_2()
             .border_color(if on_cursor { ring } else { transparent_black() })
             .cursor_pointer()
@@ -654,7 +654,7 @@ pub fn strip_element(pal: Palette, cx: &App) -> Option<AnyElement> {
         // (at the cell it goes before; after the last cell, at that cell's right edge)
         let [bx, by, bw, bh] = if drop_at < n { ts::cell_box(drop_at) } else { n.checked_sub(1).map(ts::cell_box).map_or([0.0, 0.0, 0.0, ts::CELL], |b| [b[0] + b[2], b[1], 0.0, b[3]]) };
         let _ = bw;
-        row = row.child(div().absolute().when(!vertical, |d| d.left(px(bx * k - 1.0)).top(px((by + 2.) * k)).w(px(2.)).h(px((bh - 4.) * k))).when(vertical, |d| d.top(px(bx * k - 1.0)).left(px((by + 2.) * k)).h(px(2.)).w(px((bh - 4.) * k))).rounded_full().bg(ring));
+        row = row.child(div().absolute().when(!vertical, |d| d.left(px(bx * k - 1.0)).top(px((by + 2.) * k)).w(px(2.)).h(px((bh - 4.) * k))).when(vertical, |d| d.top(px(bx * k - 1.0)).left(px((by + 2.) * k)).h(px(2.)).w(px((bh - 4.) * k))).rounded(crate::theme::radius_full()).bg(ring));
     }
     let chevron_hot = (dragging.is_none() && st.hover == Some(Source::Chevron)) || target == Some(DropTarget::Chevron);
     let chevron_cursor = st.kb.as_ref().is_some_and(|k| k.cursor == n);
@@ -666,7 +666,7 @@ pub fn strip_element(pal: Palette, cx: &App) -> Option<AnyElement> {
         .flex()
         .items_center()
         .justify_center()
-        .rounded(px(6. * k))
+        .rounded(crate::theme::corner(px(6. * k)))
         .border_2()
         .border_color(if chevron_cursor { ring } else { transparent_black() })
         .cursor_pointer()

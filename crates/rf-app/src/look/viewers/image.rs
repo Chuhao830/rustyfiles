@@ -702,7 +702,7 @@ impl Render for ImageView {
         if let Some(l) = label {
             root = root.child(
                 div().absolute().inset_0().flex().items_center().justify_center().child(
-                    div().px_4().py_2().rounded(px(8.)).bg(hsla(0., 0., 0., 0.6)).text_color(white()).text_lg().child(l),
+                    div().px_4().py_2().rounded(crate::theme::corner(px(8.))).bg(hsla(0., 0., 0., 0.6)).text_color(white()).text_lg().child(l),
                 ),
             );
         }
@@ -717,7 +717,7 @@ impl Render for ImageView {
                     .overflow_y_scroll()
                     .p_3()
                     .gap_0p5()
-                    .rounded(px(8.))
+                    .rounded(crate::theme::corner(px(8.)))
                     .bg(hsla(0., 0., 0., 0.65))
                     .text_color(white())
                     .text_xs()

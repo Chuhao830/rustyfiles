@@ -56,7 +56,7 @@ fn render(v: &Entity<FolderView>, owner: AnyWindowHandle, dual: Rc<Cell<bool>>, 
             .gap_1()
             .items_center()
             .justify_center()
-            .rounded(theme::RADIUS)
+            .rounded(crate::theme::radius())
             .text_xs()
             .when(on, |d| d.bg(p.accent).text_color(p.accent_text))
             .when(!on, |d| d.bg(p.hover).hover(|s| s.bg(p.pressed)))
@@ -112,9 +112,9 @@ fn render(v: &Entity<FolderView>, owner: AnyWindowHandle, dual: Rc<Cell<bool>>, 
                 .right(px(9.))
                 .top(px(10.))
                 .h(px(4.))
-                .rounded_full()
+                .rounded(crate::theme::radius_full())
                 .bg(p.pressed)
-                .child(div().h_full().rounded_full().bg(track_color).w(relative(frac))),
+                .child(div().h_full().rounded(crate::theme::radius_full()).bg(track_color).w(relative(frac))),
         )
         .child(
             div()
@@ -122,11 +122,11 @@ fn render(v: &Entity<FolderView>, owner: AnyWindowHandle, dual: Rc<Cell<bool>>, 
                 .top(px(3.))
                 .left(relative(frac * 0.94))
                 .size(px(18.))
-                .rounded_full()
+                .rounded(crate::theme::radius_full())
                 .bg(p.card_bg)
                 .border_1()
                 .border_color(p.border)
-                .child(div().m(px(4.)).size(px(8.)).rounded_full().bg(track_color)),
+                .child(div().m(px(4.)).size(px(8.)).rounded(crate::theme::radius_full()).bg(track_color)),
         )
         .child(stop_row);
     let size_icons = h_flex().mx_4().mt_1().justify_between().text_color(if enabled { p.text_secondary } else { p.text_tertiary }).children(

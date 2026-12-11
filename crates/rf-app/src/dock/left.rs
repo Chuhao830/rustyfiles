@@ -494,7 +494,7 @@ impl Render for LeftIsland {
             .when(!button, |d| d.px(px(plan::FIELD_PAD_X * k)).gap(px(plan::FIELD_GAP * k)))
             .items_center()
             .when(button, |d| d.justify_center())
-            .rounded_full()
+            .rounded(crate::theme::radius_full())
             .bg(pal.field_fill().hsla())
             // (away: the panel's field stands in its place, same size, same look, with the keyboard; this one keeps its room, so the
             // weather does not move, and takes the press for the panel's field, which lies under this window: the text cursor over it,
@@ -596,7 +596,7 @@ impl Render for LeftIsland {
                             .flex()
                             .items_center()
                             .justify_center()
-                            .rounded(px(8. * k))
+                            .rounded(crate::theme::corner(px(8. * k)))
                             .cursor_pointer()
                             .hover(move |s| s.bg(hover))
                             .active(move |s| s.bg(plate))

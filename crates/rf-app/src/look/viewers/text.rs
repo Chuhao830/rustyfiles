@@ -689,7 +689,7 @@ impl Render for TextView {
             .when(!wrap && max_off > 0.0 && view_w > 0.0, |d| {
                 let thumb = (view_w * view_w / total_w).max(24.0);
                 let left = (view_w - thumb) * (hoff / max_off);
-                d.child(div().absolute().bottom(px(2.)).left(px(left)).w(px(thumb)).h(px(4.)).rounded_full().bg(num_c).opacity(0.7))
+                d.child(div().absolute().bottom(px(2.)).left(px(left)).w(px(thumb)).h(px(4.)).rounded(crate::theme::radius_full()).bg(num_c).opacity(0.7))
             })
             .into_any_element()
     }

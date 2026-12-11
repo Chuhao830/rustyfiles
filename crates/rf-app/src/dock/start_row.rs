@@ -20,11 +20,11 @@ impl StartView {
         let initial = self.user.chars().next().map(|c| c.to_uppercase().to_string()).unwrap_or_default();
         let picture = match &self.avatar {
             // (the radius is on the picture itself: a parent's overflow_hidden clips to a rectangle and would leave it square)
-            Some(img) => div().size(px(size)).flex_shrink_0().child(gpui_kit::img(img.clone()).size(px(size)).rounded_full()).into_any_element(),
+            Some(img) => div().size(px(size)).flex_shrink_0().child(gpui_kit::img(img.clone()).size(px(size)).rounded(crate::theme::radius_full())).into_any_element(),
             None => div()
                 .size(px(size))
                 .flex_shrink_0()
-                .rounded_full()
+                .rounded(crate::theme::radius_full())
                 .bg(pal.field_fill().hsla())
                 .flex()
                 .items_center()
@@ -68,7 +68,7 @@ impl StartView {
             .flex()
             .items_center()
             .justify_center()
-            .rounded(px(radius))
+            .rounded(crate::theme::corner(px(radius)))
             // (room for the keyboard ring, which is the border's colour)
             .border_2()
             .border_color(transparent_black())
@@ -144,7 +144,7 @@ impl StartView {
             .px(px(plan::FIELD_PAD_X * k))
             .gap(px(plan::FIELD_GAP * k))
             .items_center()
-            .rounded_full()
+            .rounded(crate::theme::radius_full())
             .bg(pal.field_fill().hsla())
             .opacity(alpha)
             .child(Icon::new(L::Search).size(px(plan::FIELD_ICON * k)).flex_shrink_0().text_color(secondary))

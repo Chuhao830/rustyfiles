@@ -871,7 +871,7 @@ impl MediaView {
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(px(6.))
+                .rounded(crate::theme::corner(px(6.)))
                 .when(active, |d| d.bg(hsla(0., 0., 1., 0.18)))
                 .hover(|s| s.bg(hsla(0., 0., 1., 0.12)))
                 .child(Icon::new(icon).size(px(16.)).text_color(fg))
@@ -910,9 +910,9 @@ impl MediaView {
                             .relative()
                             .w_full()
                             .h(px(4.))
-                            .rounded(px(2.))
+                            .rounded(crate::theme::corner(px(2.)))
                             .bg(track)
-                            .child(div().h_full().w(relative(frac)).rounded(px(2.)).bg(accent))
+                            .child(div().h_full().w(relative(frac)).rounded(crate::theme::corner(px(2.))).bg(accent))
                             // the handle: there while the pointer is on the timeline or drags it
                             .child(
                                 div()
@@ -921,7 +921,7 @@ impl MediaView {
                                     .left(relative(frac))
                                     .ml(px(-6.))
                                     .size(px(12.))
-                                    .rounded_full()
+                                    .rounded(crate::theme::radius_full())
                                     .bg(fg)
                                     .when(!scrubbing, |d| d.opacity(0.).group_hover("media-seek", |s| s.opacity(1.))),
                             ),
@@ -1151,7 +1151,7 @@ impl MediaView {
         let art = div()
             .size(px(132.))
             .flex_shrink_0()
-            .rounded(px(10.))
+            .rounded(crate::theme::corner(px(10.)))
             .overflow_hidden()
             .flex()
             .items_center()
@@ -1211,13 +1211,13 @@ impl MediaView {
         let rest = p.text.opacity(0.22);
         // the waveform (or, until it is read, a thin line) with the played part in the accent
         let line: AnyElement = if self.wave.is_empty() {
-            div().w_full().h(px(4.)).rounded_full().bg(rest).child(div().h_full().w(relative(shown as f32)).rounded_full().bg(accent)).into_any_element()
+            div().w_full().h(px(4.)).rounded(crate::theme::radius_full()).bg(rest).child(div().h_full().w(relative(shown as f32)).rounded(crate::theme::radius_full()).bg(accent)).into_any_element()
         } else {
             let n = self.wave.len();
             let mut row = h_flex().size_full().items_center().gap(px(2.));
             for (i, &a) in self.wave.iter().enumerate() {
                 let played = (i as f64 + 0.5) / n as f64 <= shown;
-                row = row.child(div().flex_1().h(relative(0.12 + 0.88 * a)).rounded_full().bg(if played { accent } else { rest }));
+                row = row.child(div().flex_1().h(relative(0.12 + 0.88 * a)).rounded(crate::theme::radius_full()).bg(if played { accent } else { rest }));
             }
             row.into_any_element()
         };
@@ -1262,7 +1262,7 @@ impl MediaView {
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded_full()
+                .rounded(crate::theme::radius_full())
                 .cursor_pointer()
                 .when(on, |d| d.bg(accent.opacity(0.16)))
                 .hover(move |s| s.bg(hover))
@@ -1274,7 +1274,7 @@ impl MediaView {
             .flex()
             .items_center()
             .justify_center()
-            .rounded_full()
+            .rounded(crate::theme::radius_full())
             .cursor_pointer()
             .bg(accent)
             .hover(|s| s.opacity(0.9))
@@ -1307,7 +1307,7 @@ impl MediaView {
                     .items_center()
                     .cursor_pointer()
                     .child(canvas(move |b, _, _| vb.set(Some(b)), |_, _, _, _| {}).absolute().size_full())
-                    .child(div().w_full().h(px(4.)).rounded_full().bg(rest).child(div().h_full().w(relative(volume)).rounded_full().bg(if self.muted { p.text_tertiary } else { quiet })))
+                    .child(div().w_full().h(px(4.)).rounded(crate::theme::radius_full()).bg(rest).child(div().h_full().w(relative(volume)).rounded(crate::theme::radius_full()).bg(if self.muted { p.text_tertiary } else { quiet })))
                     .on_mouse_down(MouseButton::Left, cx.listener(move |v, ev: &MouseDownEvent, _, cx| {
                         if let Some(b) = vol_bar.get() {
                             v.set_volume(f32::from(ev.position.x - b.origin.x) / f32::from(b.size.width).max(1.0), cx);

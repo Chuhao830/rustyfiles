@@ -689,7 +689,7 @@ fn icon_button(id: &'static str, icon: L, pal: Palette, k: f32) -> impl IntoElem
         .flex()
         .items_center()
         .justify_center()
-        .rounded(px(8. * k))
+        .rounded(crate::theme::corner(px(8. * k)))
         .cursor_pointer()
         .hover(move |s| s.bg(hover))
         .active(move |s| s.bg(pressed))
@@ -718,7 +718,7 @@ fn battery_button(cx: &App, pal: Palette, k: f32) -> gpui::AnyElement {
         .flex_col()
         .items_center()
         .justify_center()
-        .rounded(px(8. * k))
+        .rounded(crate::theme::corner(px(8. * k)))
         .cursor_pointer()
         .hover(move |s| s.bg(hover))
         .active(move |s| s.bg(pressed))
@@ -756,7 +756,7 @@ fn lang_button(id: &'static str, code: &str, pal: Palette, k: f32) -> gpui::AnyE
         .flex()
         .items_center()
         .justify_center()
-        .rounded(px(8. * k))
+        .rounded(crate::theme::corner(px(8. * k)))
         .cursor_pointer()
         .hover(move |s| s.bg(hover))
         .active(move |s| s.bg(pressed))
@@ -778,7 +778,7 @@ fn ime_button(icon: Option<std::sync::Arc<RenderImage>>, pal: Palette, k: f32) -
         .flex()
         .items_center()
         .justify_center()
-        .rounded(px(8. * k))
+        .rounded(crate::theme::corner(px(8. * k)))
         .cursor_pointer()
         .hover(move |s| s.bg(hover))
         .active(move |s| s.bg(pressed))
@@ -837,7 +837,7 @@ fn show_desktop_strip(pal: Palette, k: f32, vertical: bool) -> impl IntoElement 
         .when(!vertical, |d| d.ml(px(plan::RIGHT_GAP * k)).w(px(plan::SHOW_DESKTOP_W * k)).h(px(plan::BUTTON * k)))
         .when(vertical, |d| d.mt(px(plan::RIGHT_GAP * k)).h(px(plan::SHOW_DESKTOP_W * k)).w(px(plan::BUTTON * k)))
         .flex_shrink_0()
-        .rounded(px(3. * k))
+        .rounded(crate::theme::corner(px(3. * k)))
         .border_l_1()
         .border_color(pal.separator().hsla())
         .hover(move |s| s.bg(pal.hover_fill().hsla()))
@@ -876,12 +876,12 @@ fn bell_button(pal: Palette, dot: Option<Hsla>, k: f32, on_click: impl Fn(&mut A
         .flex()
         .items_center()
         .justify_center()
-        .rounded(px(8. * k))
+        .rounded(crate::theme::corner(px(8. * k)))
         .cursor_pointer()
         .hover(move |s| s.bg(hover))
         .active(move |s| s.bg(pressed))
         .child(Icon::new(L::Bell).size(px(STATUS_GLYPH * k)).text_color(pal.text().hsla()))
-        .when_some(dot, |d, color| d.child(div().absolute().top(px(BELL_DOT_TOP * k)).right(px(BELL_DOT_RIGHT * k)).size(px(BELL_DOT_SIZE * k)).rounded_full().bg(color)))
+        .when_some(dot, |d, color| d.child(div().absolute().top(px(BELL_DOT_TOP * k)).right(px(BELL_DOT_RIGHT * k)).size(px(BELL_DOT_SIZE * k)).rounded(crate::theme::radius_full()).bg(color)))
         .on_click(move |_, _, cx| on_click(cx))
 }
 
@@ -990,7 +990,7 @@ impl Render for RightIsland {
             .px(px(plan::CLOCK_PAD / 2.0 * k))
             .when(!vertical, |d| d.items_end()).when(vertical, |d| d.items_center())
             .justify_center()
-            .rounded(px(8. * k))
+            .rounded(crate::theme::corner(px(8. * k)))
             .cursor_pointer()
             .hover(move |s| s.bg(hover))
             .active(move |s| s.bg(pressed))
@@ -1048,7 +1048,7 @@ impl Render for RightIsland {
             {
                 let x = insert as f32 * (plan::BUTTON + plan::RIGHT_GAP) - plan::RIGHT_GAP / 2.0;
                 let accent: Hsla = gpui_kit::rgb(cx.try_global::<super::look::Env>().map_or(0x0078D4, |e| e.accent)).into();
-                row = row.child(div().absolute().when(!vertical, |d| d.left(px(x * k - 1.0)).top(px(4. * k)).w(px(2.)).h(px((plan::BUTTON - 8.) * k))).when(vertical, |d| d.top(px(x * k - 1.0)).left(px(4. * k)).h(px(2.)).w(px((plan::BUTTON - 8.) * k))).rounded_full().bg(accent));
+                row = row.child(div().absolute().when(!vertical, |d| d.left(px(x * k - 1.0)).top(px(4. * k)).w(px(2.)).h(px((plan::BUTTON - 8.) * k))).when(vertical, |d| d.top(px(x * k - 1.0)).left(px(4. * k)).h(px(2.)).w(px((plan::BUTTON - 8.) * k))).rounded(crate::theme::radius_full()).bg(accent));
             }
             row
         });

@@ -199,7 +199,7 @@ pub(crate) fn pulse_layer(st: &RingState, color: Hsla, animate: bool) -> Option<
             .child(
                 div()
                     .absolute()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .border_2()
                     .border_color(color)
                     .with_animation(("sc-pulse-ev", n as usize), Animation::new(Duration::from_millis(xfer::PULSE_MS)), move |el, t| {
@@ -225,9 +225,9 @@ fn bar(p: &Palette, frac: Option<f32>, color: Hsla, w: Option<f32>) -> Div {
         .when_some(w, |d, w| d.w(px(w)))
         .when(w.is_none(), |d| d.w_full())
         .flex_shrink_0()
-        .rounded_full()
+        .rounded(crate::theme::radius_full())
         .bg(p.pressed)
-        .child(div().h_full().rounded_full().bg(color).w(relative(f)))
+        .child(div().h_full().rounded(crate::theme::radius_full()).bg(color).w(relative(f)))
 }
 
 fn icon_button(id: impl Into<ElementId>, p: &Palette, icon: L, tip: &'static str, on_click: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {
@@ -238,7 +238,7 @@ fn icon_button(id: impl Into<ElementId>, p: &Palette, icon: L, tip: &'static str
         .flex()
         .items_center()
         .justify_center()
-        .rounded(theme::RADIUS_SM)
+        .rounded(crate::theme::radius_sm())
         .text_color(p.text_secondary)
         .cursor_pointer()
         .tooltip(move |w, cx| gpui_kit::component::tooltip::Tooltip::new(tip).build(w, cx))
@@ -259,7 +259,7 @@ fn text_button(id: impl Into<ElementId>, p: &Palette, label: impl Into<SharedStr
         .flex_shrink_0()
         .flex()
         .items_center()
-        .rounded(theme::RADIUS_SM)
+        .rounded(crate::theme::radius_sm())
         .text_xs()
         .cursor_pointer()
         .when(primary, |d| d.bg(p.accent).text_color(p.accent_text).hover(|s| s.opacity(0.9)))
@@ -385,7 +385,7 @@ pub(crate) fn strip(ops: &Entity<Ops>, p: &Palette, avail: f32, cx: &App) -> Opt
             .px_2()
             .gap(px(10.))
             .items_center()
-            .rounded(theme::RADIUS_SM)
+            .rounded(crate::theme::radius_sm())
             .cursor_pointer()
             .hover(|s| s.bg(p.hover))
             .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new(t!("Durum Merkezi")).build(w, cx))
@@ -424,7 +424,7 @@ pub(crate) fn strip(ops: &Entity<Ops>, p: &Palette, avail: f32, cx: &App) -> Opt
                 .bg(p.accent.opacity(0.14))
                 .border_1()
                 .border_color(p.accent.opacity(0.45))
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .child(
                     main()
                         .child(Icon::new(L::CircleAlert).size(px(14.)).text_color(p.accent))
@@ -466,7 +466,7 @@ pub(crate) fn strip(ops: &Entity<Ops>, p: &Palette, avail: f32, cx: &App) -> Opt
             .flex()
             .items_center()
             .justify_center()
-            .rounded_full()
+            .rounded(crate::theme::radius_full())
             .bg(p.accent)
             .text_color(p.accent_text)
             .font_weight(FontWeight::SEMIBOLD)
@@ -523,7 +523,7 @@ pub(crate) fn cards(ops: &Entity<Ops>, p: &Palette, bottom: f32, cx: &App) -> Op
                 .px_2()
                 .flex()
                 .items_center()
-                .rounded_full()
+                .rounded(crate::theme::radius_full())
                 .bg(p.accent)
                 .text_color(p.accent_text)
                 .text_xs()
@@ -554,7 +554,7 @@ fn card(ops: &Entity<Ops>, p: &Palette, v: &OpView) -> Stateful<Div> {
         .w(px(CARD_W))
         .p_3()
         .gap_2()
-        .rounded(theme::RADIUS)
+        .rounded(crate::theme::radius())
         .bg(p.card_bg)
         .border_1()
         .border_color(p.border)
@@ -669,7 +669,7 @@ fn running_card(ops: &Entity<Ops>, p: &Palette, v: &OpView, shell: Stateful<Div>
     let pace = [speed, eta].into_iter().flatten().collect::<Vec<_>>().join(" · ");
     let bars = (!v.bars.is_empty()).then(|| {
         h_flex().h(px(20.)).gap(px(2.)).items_end().children(v.bars.iter().map(|b| {
-            div().w(px(5.)).h(px(20. * b.max(0.07))).rounded(px(1.5)).bg(accent).opacity(0.35 + 0.65 * b)
+            div().w(px(5.)).h(px(20. * b.max(0.07))).rounded(crate::theme::corner(px(1.5))).bg(accent).opacity(0.35 + 0.65 * b)
         }))
     });
     shell

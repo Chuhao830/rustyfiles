@@ -832,7 +832,7 @@ impl SidebarTree {
                 .pr_2()
                 .gap_1()
                 .items_center()
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .text_xs()
                 .text_color(p.text_tertiary)
                 .hover(|s| s.bg(p.hover))
@@ -928,7 +928,7 @@ impl SidebarTree {
             .pr_2()
             .gap_1()
             .items_center()
-            .rounded(theme::RADIUS_SM)
+            .rounded(crate::theme::radius_sm())
             .text_sm()
             .relative()
             .when(cut < 0., |d| d.overflow_hidden())
@@ -952,7 +952,7 @@ impl SidebarTree {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .when(can_expand, |d| d.hover(|s| s.bg(p.pressed)))
                     .child(chevron)
                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
@@ -996,7 +996,7 @@ impl SidebarTree {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .rounded(theme::RADIUS_SM)
+                        .rounded(crate::theme::radius_sm())
                         .hover(move |s| s.bg(eject_hover))
                         .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new(crate::i18n::t("Güvenle çıkar")).build(w, cx))
                         .on_click(cx.listener(move |_, _: &ClickEvent, _, cx| {
@@ -1310,7 +1310,7 @@ impl Workspace {
                 grab.set(f32::from(at.x));
                 cx.new(|_| ResizeGhost)
             })
-            .child(div().w_full().h(px(4.)).rounded_full().bg(thumb).group_hover("tree-sideways-thumb", move |s| s.h(px(6.)).bg(thumb_hover)));
+            .child(div().w_full().h(px(4.)).rounded(crate::theme::radius_full()).bg(thumb).group_hover("tree-sideways-thumb", move |s| s.h(px(6.)).bg(thumb_hover)));
         Some(
             div()
                 .id("tree-sideways-bar")

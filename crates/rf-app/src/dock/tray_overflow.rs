@@ -245,7 +245,7 @@ impl Render for OverflowView {
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(px(8.))
+                .rounded(crate::theme::corner(px(8.)))
                 .border_2()
                 .border_color(if self.cursor == Some(k) { ring } else { transparent_black() })
                 .cursor_pointer()
@@ -259,7 +259,7 @@ impl Render for OverflowView {
         if data.drop_into {
             let mut edge = ring;
             edge.a = 0.8;
-            body = body.child(div().absolute().inset_0().rounded(px(8.)).border_2().border_color(edge));
+            body = body.child(div().absolute().inset_0().rounded(crate::theme::corner(px(8.))).border_2().border_color(edge));
         }
         div()
             .id("tray-overflow-panel")

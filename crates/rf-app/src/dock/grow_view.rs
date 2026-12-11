@@ -16,7 +16,7 @@ use super::look::Palette;
 
 /// The panel's fill, over the glass of the moment. `fill` is `glass_watch::panel_fill(dark, g.plain)`.
 pub fn wash(g: &ViewFrame, fill: Hsla) -> Div {
-    div().absolute().left(px(g.wash[0])).top(px(g.wash[1])).w(px(g.wash[2])).h(px(g.wash[3])).rounded(px(g.wash_radius)).bg(fill.opacity(g.wash_alpha))
+    div().absolute().left(px(g.wash[0])).top(px(g.wash[1])).w(px(g.wash[2])).h(px(g.wash[3])).rounded(crate::theme::corner(px(g.wash_radius))).bg(fill.opacity(g.wash_alpha))
 }
 
 /// The line above the island's row, as wide as the glass is at this moment, as faint as the content is. `None` for a panel with a row

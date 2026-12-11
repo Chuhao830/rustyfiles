@@ -22,7 +22,7 @@ fn small_button(id: impl Into<ElementId>, icon: L, tip: &'static str, p: &Palett
         .flex()
         .items_center()
         .justify_center()
-        .rounded(theme::RADIUS_SM)
+        .rounded(crate::theme::radius_sm())
         .border_1()
         .border_color(p.border)
         .bg(p.hover)
@@ -180,7 +180,7 @@ fn program_row(p: &Palette, ix: usize, pi: usize, n: usize, path: &str, is_defau
                         .gap_2()
                         .items_center()
                         .child(div().text_sm().child(openrules::program_label(path)))
-                        .when(is_default, |d| d.child(div().px_1p5().rounded(px(4.)).border_1().border_color(p.accent).text_xs().text_color(p.accent).child(t!("çift tıklama")))),
+                        .when(is_default, |d| d.child(div().px_1p5().rounded(crate::theme::corner(px(4.))).border_1().border_color(p.accent).text_xs().text_color(p.accent).child(t!("çift tıklama")))),
                 )
                 .child(div().text_xs().text_color(p.text_tertiary).overflow_hidden().text_ellipsis().whitespace_nowrap().child(path.to_string())),
         )

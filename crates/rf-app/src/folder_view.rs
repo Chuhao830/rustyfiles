@@ -157,7 +157,7 @@ pub(crate) fn item_tip_card(
     let title = h_flex()
         .items_start()
         .gap_2()
-        .child(div().mt(px(6.)).size(px(8.)).flex_shrink_0().rounded_full().bg(theme::kind_color(icons::category(entry), p.dark)))
+        .child(div().mt(px(6.)).size(px(8.)).flex_shrink_0().rounded(crate::theme::radius_full()).bg(theme::kind_color(icons::category(entry), p.dark)))
         .child(div().flex_1().min_w_0().text_sm().font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(entry.shown().to_string()));
     let Some(path) = path else {
         return title.into_any_element();
@@ -175,7 +175,7 @@ pub(crate) fn item_tip_card(
     }
     if let Some(state) = git {
         let (letter, color) = git_style(state);
-        let badge = div().px(px(5.)).rounded(px(3.)).bg(color.opacity(0.16)).text_color(color).font_weight(FontWeight::SEMIBOLD).child(letter);
+        let badge = div().px(px(5.)).rounded(crate::theme::corner(px(3.))).bg(color.opacity(0.16)).text_color(color).font_weight(FontWeight::SEMIBOLD).child(letter);
         table = table.child(line("Git".into(), h_flex().gap_2().child(badge).child(git_label(state)).into_any_element()));
     }
     v_flex().min_w(px(220.)).max_w(px(360.)).py(px(2.)).gap(px(8.)).child(title).child(div().h(px(1.)).bg(p.divider)).child(table).into_any_element()
@@ -275,7 +275,7 @@ struct GridCellCtx {
 
 /// The shaded box behind every other line of the List with Settings → "Alternating row colors", as high as the tiles of the line.
 fn list_stripe(p: &Palette, row_h: Pixels) -> Div {
-    div().absolute().h(row_h - px(4.)).rounded(theme::RADIUS_SM).bg(p.stripe())
+    div().absolute().h(row_h - px(4.)).rounded(crate::theme::radius_sm()).bg(p.stripe())
 }
 
 /// For a line of the List (`striped`: it is one of the shaded lines): whether it gets the stripe and the fill of its hovered tiles.
@@ -1821,7 +1821,7 @@ impl FolderView {
                     .h(px(24.))
                     .ml(px(-RENAME_INSET))
                     .px(px(RENAME_INSET - 1.))
-                    .rounded(px(4.))
+                    .rounded(crate::theme::corner(px(4.)))
                     .bg(p.card_bg)
                     .border_1()
                     .border_color(p.accent)
@@ -1870,7 +1870,7 @@ impl FolderView {
                     .px_2()
                     .gap_2()
                     .items_center()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .text_size(list_text)
                     .relative()
                     .when(selected, |d| d.bg(p.selection).child(theme::selection_pill(&p)))
@@ -4987,7 +4987,7 @@ impl FolderView {
                 let size = im.size(0);
                 let (iw, ih) = ((size.width.0 as f32).max(1.0), (size.height.0 as f32).max(1.0));
                 let (fw, fh) = if iw >= ih { (visual_px, visual_px * (ih / iw)) } else { (visual_px * (iw / ih), visual_px) };
-                (img(im).w(fw).h(fh).flex_shrink_0().object_fit(ObjectFit::Contain).when(is_thumb, |i| i.rounded(px(4.))).into_any_element(), visual_px, (fw, fh))
+                (img(im).w(fw).h(fh).flex_shrink_0().object_fit(ObjectFit::Contain).when(is_thumb, |i| i.rounded(crate::theme::corner(px(4.)))).into_any_element(), visual_px, (fw, fh))
             }
             None => (
                 crate::settings::loading_icon(icons::icon_for(cat), visual_px * 0.6, theme::kind_color(cat, p.dark), e.is_dir()),
@@ -5014,7 +5014,7 @@ impl FolderView {
             };
             let play = div()
                 .size(mark)
-                .rounded_full()
+                .rounded(crate::theme::radius_full())
                 .bg(gpui_kit::black().opacity(0.55))
                 .flex()
                 .items_center()
@@ -5085,7 +5085,7 @@ impl FolderView {
                 .h(px(24.))
                 // the label's line is shorter than the box: center the box on it
                 .mt(px(-4.))
-                .rounded(px(4.))
+                .rounded(crate::theme::corner(px(4.)))
                 .bg(p.card_bg)
                 .border_1()
                 .border_color(p.accent)
@@ -5185,7 +5185,7 @@ impl FolderView {
                     .h(px(24.))
                     .ml(px(-RENAME_INSET))
                     .px(px(RENAME_INSET - 1.))
-                    .rounded(px(4.))
+                    .rounded(crate::theme::corner(px(4.)))
                     .bg(p.card_bg)
                     .border_1()
                     .border_color(p.accent)
@@ -5275,12 +5275,12 @@ impl FolderView {
         let (w, h) = (g.tile_w, g.row_h - px(4.));
         let selected = self.selected.contains(&ei);
         let renaming_here = self.renaming.as_ref().is_some_and(|(i, _)| *i == ei);
-        let centered = |inner: AnyElement| div().size_full().flex().items_center().justify_center().rounded(px(4.)).bg(p.tile_bg).child(inner).into_any_element();
+        let centered = |inner: AnyElement| div().size_full().flex().items_center().justify_center().rounded(crate::theme::corner(px(4.))).bg(p.tile_bg).child(inner).into_any_element();
         let visual: AnyElement = match thumb {
             Some(im) if real => {
                 let size = im.size(0);
                 self.note_photo_aspect(ei, (size.width.0 as f32).max(1.) / (size.height.0 as f32).max(1.));
-                img(im).size_full().object_fit(ObjectFit::Cover).rounded(px(4.)).into_any_element()
+                img(im).size_full().object_fit(ObjectFit::Cover).rounded(crate::theme::corner(px(4.))).into_any_element()
             }
             // (Windows' icon for the type while the picture is made: small and in the middle, not stretched over the cell)
             Some(im) => centered(img(im).size(px(40.)).object_fit(ObjectFit::Contain).into_any_element()),
@@ -5292,7 +5292,7 @@ impl FolderView {
         let base = div()
             .relative()
             .overflow_hidden()
-            .rounded(px(4.))
+            .rounded(crate::theme::corner(px(4.)))
             .child(div().size_full().when(dim, |d| d.opacity(0.6)).child(visual))
             .when(cat == Category::Video, |d| {
                 d.child(
@@ -5301,7 +5301,7 @@ impl FolderView {
                         .left(px(6.))
                         .bottom(px(6.))
                         .size(px(22.))
-                        .rounded_full()
+                        .rounded(crate::theme::radius_full())
                         .bg(gpui_kit::black().opacity(0.55))
                         .flex()
                         .items_center()
@@ -5310,7 +5310,7 @@ impl FolderView {
                 )
             })
             // (the picture hides the cell's own fill: the selection is drawn over it)
-            .when(selected && !renaming_here, |d| d.child(div().absolute().inset_0().rounded(px(4.)).border_2().border_color(p.accent).bg(p.selection)))
+            .when(selected && !renaming_here, |d| d.child(div().absolute().inset_0().rounded(crate::theme::corner(px(4.))).border_2().border_color(p.accent).bg(p.selection)))
             // F2: the name box sits along the picture's bottom edge
             .when_some(rename_input, |d, inp| {
                 d.child(
@@ -5320,7 +5320,7 @@ impl FolderView {
                         .right_0()
                         .bottom_0()
                         .h(px(24.))
-                        .rounded(px(4.))
+                        .rounded(crate::theme::corner(px(4.)))
                         .bg(p.card_bg)
                         .border_1()
                         .border_color(p.accent)
@@ -5366,7 +5366,7 @@ impl FolderView {
             .h(row_h - px(4.))
             .when_some(corner_check, |d, c| d.relative().child(div().absolute().top(px(5.)).left(px(5.)).child(c)))
             .when_some(compare_mark, |d, m| d.relative().child(div().absolute().top(px(5.)).right(px(5.)).child(m)))
-            .rounded(theme::RADIUS)
+            .rounded(crate::theme::radius())
             // tiles: quiet fill + a thin accent outline (a pill would read as a crop)
             // (while it is renamed the text box's frame is the only one: two frames, one inside the other, discussion 610)
             .when(selected && !renaming_here, |d| d.bg(p.selection).border_1().border_color(p.selection_border))
@@ -5407,7 +5407,7 @@ impl FolderView {
             .flex()
             .items_center()
             .justify_center()
-            .rounded(px(4.))
+            .rounded(crate::theme::corner(px(4.)))
             .border_1()
             .when(selected, |d| d.bg(p.accent).border_color(p.accent))
             // (a field of its own behind the empty box: on a picture's thumbnail an empty outline alone was lost)
@@ -7431,7 +7431,7 @@ impl FolderView {
                 grab.set(f32::from(at.x));
                 cx.new(|_| ColumnGhost)
             })
-            .child(div().w_full().h(px(4.)).rounded_full().bg(thumb).group_hover("list-sideways-thumb", move |s| s.h(px(6.)).bg(thumb_hover)));
+            .child(div().w_full().h(px(4.)).rounded(crate::theme::radius_full()).bg(thumb).group_hover("list-sideways-thumb", move |s| s.h(px(6.)).bg(thumb_hover)));
         Some(
             div()
                 .id("list-sideways-bar")
@@ -7564,7 +7564,7 @@ impl FolderView {
                 .when(cx.global::<crate::settings::Settings>().windows_file_explorer_theme, |d| d.pl(px(4.)).pr_2().gap_1())
                 .when(!cx.global::<crate::settings::Settings>().windows_file_explorer_theme, |d| d.px_2().gap_2())
                 .items_center()
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .cursor_pointer()
                 .hover(|s| s.bg(p.hover))
                 .text_color(if active { p.text } else { p.text_secondary })
@@ -7917,7 +7917,7 @@ impl FolderView {
                     div()
                         .flex_shrink_0()
                         .px_1()
-                        .rounded(px(3.))
+                        .rounded(crate::theme::corner(px(3.)))
                         .text_xs()
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(color)
@@ -7963,7 +7963,7 @@ impl FolderView {
                 let mut cell = h_flex().w(px(cw[4])).flex_shrink_0().px_2().gap_1().items_center().overflow_hidden().text_color(p.text_secondary);
                 for (i, id) in ids.iter().enumerate() {
                     if let Some(d) = store.def(*id) {
-                        cell = cell.child(div().size(px(8.)).flex_shrink_0().rounded_full().bg(crate::tags::color(d.color)));
+                        cell = cell.child(div().size(px(8.)).flex_shrink_0().rounded(crate::theme::radius_full()).bg(crate::tags::color(d.color)));
                         if i == 0 {
                             cell = cell.child(Self::held_text(crate::i18n::td(&d.name), cx));
                         }
@@ -7978,7 +7978,7 @@ impl FolderView {
                     let mut row = h_flex().gap_0p5().flex_shrink_0();
                     for id in ids {
                         if let Some(d) = store.def(*id) {
-                            row = row.child(div().size(px(8.)).rounded_full().bg(crate::tags::color(d.color)));
+                            row = row.child(div().size(px(8.)).rounded(crate::theme::radius_full()).bg(crate::tags::color(d.color)));
                         }
                     }
                     row
@@ -8037,7 +8037,7 @@ impl FolderView {
                     .h(row_h.min(px(24.)))
                     .ml(px(-RENAME_INSET))
                     .px(px(RENAME_INSET - 1.))
-                    .rounded(px(4.))
+                    .rounded(crate::theme::corner(px(4.)))
                     .bg(p.card_bg)
                     .border_1()
                     .border_color(p.accent)
@@ -8111,7 +8111,7 @@ impl FolderView {
                 // to press (issue 239).
                 .map(|d| if name_w.is_some() { d.self_start().max_w_full() } else { d.w_full() })
                 .px(px(4.))
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .items_center()
                 .text_size(list_text)
                 .relative()
@@ -8127,7 +8127,7 @@ impl FolderView {
                 // the focused one of several: an outline laid over the row, not a border of it, which moved the row's content and its
                 // pill a pixel (issue 276)
                 .when(is_cursor && ((selected && self.selected.len() > 1) || (self.focus_walk && !selected)), |d| {
-                    d.child(div().absolute().inset_0().rounded(theme::RADIUS_SM).border_1().border_color(p.selection_border))
+                    d.child(div().absolute().inset_0().rounded(crate::theme::radius_sm()).border_1().border_color(p.selection_border))
                 })
                 .on_mouse_down(
                     MouseButton::Left,
@@ -8346,7 +8346,7 @@ impl FolderView {
                         .right(px(22.))
                         .px_3()
                         .py_1()
-                        .rounded_full()
+                        .rounded(crate::theme::radius_full())
                         .bg(p.card_bg)
                         .border_1()
                         .border_color(p.border)
@@ -8753,7 +8753,7 @@ impl FolderView {
                 .p_3()
                 .gap_2()
                 .min_w_0()
-                .rounded(theme::RADIUS)
+                .rounded(crate::theme::radius())
                 .bg(p.tile_bg)
                 .border_1()
                 .border_color(p.border)
@@ -8904,9 +8904,9 @@ impl FolderView {
                                         div()
                                             .h(px(6.))
                                             .w_full()
-                                            .rounded_full()
+                                            .rounded(crate::theme::radius_full())
                                             .bg(p.pressed)
-                                            .child(div().h_full().rounded_full().bg(bar_color).w(relative(frac))),
+                                            .child(div().h_full().rounded(crate::theme::radius_full()).bg(bar_color).w(relative(frac))),
                                     )
                                     // free of total, and how full in per cent at the right (a Discord request: the card had room for it)
                                     .child(
@@ -8931,7 +8931,7 @@ impl FolderView {
                                     .flex()
                                     .items_center()
                                     .justify_center()
-                                    .rounded(theme::RADIUS_SM)
+                                    .rounded(crate::theme::radius_sm())
                                     .hover(|s| s.bg(p.hover))
                                     .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new(t!("Disk kullanımını göster")).build(w, cx))
                                     .on_click(cx.listener(move |_, _, _, cx| {
@@ -8998,7 +8998,7 @@ impl FolderView {
                         h_flex()
                             .gap_2()
                             .items_center()
-                            .child(div().size(px(10.)).flex_shrink_0().rounded_full().bg(crate::tags::color(color)))
+                            .child(div().size(px(10.)).flex_shrink_0().rounded(crate::theme::radius_full()).bg(crate::tags::color(color)))
                             .child(div().flex_1().min_w_0().text_sm().overflow_hidden().text_ellipsis().whitespace_nowrap().child(crate::i18n::td(&name))),
                     )
                     .child(div().text_xs().text_color(p.text_secondary).child(crate::i18n::items(count)))
@@ -9086,7 +9086,7 @@ impl FolderView {
                     .px_2()
                     .gap_3()
                     .items_center()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .text_sm()
                     .when(selected, |d| d.bg(p.selection))
                     .hover(|s| s.bg(p.hover))
@@ -9247,7 +9247,7 @@ impl FolderView {
                                         .id("recent-clear")
                                         .px_2()
                                         .py_0p5()
-                                        .rounded(theme::RADIUS_SM)
+                                        .rounded(crate::theme::radius_sm())
                                         .text_xs()
                                         .text_color(p.text_secondary)
                                         .cursor_pointer()
@@ -9767,7 +9767,7 @@ fn static_column(
                             .px_2()
                             .gap_2()
                             .items_center()
-                            .rounded(theme::RADIUS_SM)
+                            .rounded(crate::theme::radius_sm())
                             // (with Explorer's measures the other columns write as the current one does: 12 px, the folder on the path not
                             // heavier)
                             .map(|d| if crate::settings::explorer_metrics() { d.text_size(px(12.)) } else { d.text_sm() })
@@ -10400,7 +10400,7 @@ fn autoscroll_layer(anchor: Point<Pixels>, p: &Palette, cx: &mut Context<FolderV
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded_full()
+                .rounded(crate::theme::radius_full())
                 .bg(p.card_bg)
                 .border_1()
                 .border_color(p.border)
@@ -11112,9 +11112,9 @@ fn download_marked(icon: AnyElement, frac: Option<f32>) -> AnyElement {
                 .right_0()
                 .bottom(px(-3.))
                 .h(px(2.))
-                .rounded_full()
+                .rounded(crate::theme::radius_full())
                 .bg(gpui::rgba(0x8080_8055))
-                .child(div().h_full().rounded_full().bg(crate::downloads_view::ember()).w(relative(f.clamp(0.02, 1.)))),
+                .child(div().h_full().rounded(crate::theme::radius_full()).bg(crate::downloads_view::ember()).w(relative(f.clamp(0.02, 1.)))),
         )
         .into_any_element()
 }
@@ -11141,7 +11141,7 @@ fn link_marked(icon: AnyElement, size: Pixels, link: bool, overlay: Option<Arc<g
                 .left(px(-1.))
                 .bottom(px(-1.))
                 .size(s)
-                .rounded(px(2.))
+                .rounded(crate::theme::corner(px(2.)))
                 .bg(gpui::rgb(0xFFFFFF))
                 .border_1()
                 .border_color(gpui::rgba(0x0000_0040))

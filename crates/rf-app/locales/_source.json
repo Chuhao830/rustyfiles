@@ -18685,5 +18685,17 @@
   "key": "1 dosya aramadan sonra değişti, ona dokunulmadı.",
   "tr": "1 dosya aramadan sonra değişti, ona dokunulmadı.",
   "en": "1 file changed since the search and was left alone."
+ },
+ {
+  "id": "4440417b",
+  "key": "Köşeler dik (kare)",
+  "tr": "Köşeler dik (kare)",
+  "en": "Square corners"
+ },
+ {
+  "id": "ab5e2dab",
+  "key": "Arayüzün bütün köşeleri düz olur: kartlar, düğmeler, menüler, kutular ve pencere çerçeveleri. Kapalıyken köşeler özgün hâlinde, yuvarlak kalır.",
+  "tr": "Arayüzün bütün köşeleri düz olur: kartlar, düğmeler, menüler, kutular ve pencere çerçeveleri. Kapalıyken köşeler özgün hâlinde, yuvarlak kalır.",
+  "en": "Every corner of the interface is square: cards, buttons, menus, boxes and the window frames. Off, the corners stay as they always were, round."
  }
 ]

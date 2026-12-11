@@ -484,7 +484,7 @@ fn button(id: &'static str, icon: L, label: &'static str, enabled: bool, p: &Pal
         .px_3()
         .gap_2()
         .items_center()
-        .rounded(theme::RADIUS_SM)
+        .rounded(crate::theme::radius_sm())
         .text_sm()
         .bg(p.hover)
         .when(enabled, |d| d.hover(|s| s.bg(p.pressed)).cursor_pointer())
@@ -556,7 +556,7 @@ impl Render for BinPictureTip {
             .p_2()
             .gap_1()
             .max_w(px(TIP_PICTURE as f32 + 16.))
-            .rounded(theme::RADIUS_SM)
+            .rounded(crate::theme::radius_sm())
             .border_1()
             .border_color(p.border)
             // (solid: the rows showed through the window's see-through fill)
@@ -778,7 +778,7 @@ impl Render for RecycleView {
                     .px_2()
                     .gap_1()
                     .items_center()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .bg(p.hover)
                     .child(Icon::new(L::Search).size(px(14.)).text_color(p.text_secondary))
                     .child(crate::text_menu::input(&search).appearance(false).cleanable(true)),
@@ -837,7 +837,7 @@ impl Render for RecycleView {
                                 .px_3()
                                 .gap_2()
                                 .items_center()
-                                .rounded(theme::RADIUS_SM)
+                                .rounded(crate::theme::radius_sm())
                                 .text_sm()
                                 .when(sel, |d| d.bg(p.selection))
                                 .when(!sel, |d| d.hover(|s| s.bg(p.hover)))
@@ -847,7 +847,7 @@ impl Render for RecycleView {
                                             .max_w(px(ROW_PICTURE))
                                             .max_h(px(ROW_PICTURE))
                                             .object_fit(ObjectFit::Contain)
-                                            .rounded(px(3.))
+                                            .rounded(crate::theme::corner(px(3.)))
                                             .into_any_element(),
                                         (None, Some(im)) => img(im).size(px(16.)).flex_shrink_0().into_any_element(),
                                         (None, None) => {

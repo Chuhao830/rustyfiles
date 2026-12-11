@@ -759,7 +759,7 @@ pub fn island_box(pal: Palette, fallback: bool, size: f32) -> Div {
         .size_full()
         .text_size(px(13. * size))
         .text_color(pal.text().hsla())
-        .when(fallback, |d| d.bg(pal.fallback_fill().hsla()).rounded(px(radius() * size)))
+        .when(fallback, |d| d.bg(pal.fallback_fill().hsla()).rounded(crate::theme::corner(px(radius() * size))))
 }
 
 /// What a view needs of its island's glass for one frame: the palette now, and a request for another frame while the foreground is

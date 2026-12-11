@@ -316,7 +316,7 @@ impl FolderView {
                     .items_center()
                     .w(px(f32::from(col.width)))
                     .flex_shrink_0()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .cursor_pointer()
                     .hover(|s| s.bg(p.hover))
                     .text_color(if sorted.is_some() { p.text } else { p.text_secondary })

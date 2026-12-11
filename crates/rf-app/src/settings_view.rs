@@ -78,7 +78,7 @@ fn page_title(page: Page, name: &str) -> String {
 
 /// The quiet pill next to an experimental page's name in the page list (the same for every such page).
 fn experimental_pill(p: &Palette) -> Div {
-    div().flex_shrink_0().whitespace_nowrap().px(px(6.)).py(px(1.)).rounded_full().border_1().border_color(p.border).text_size(px(10.)).text_color(p.text_secondary).child(t!("Deneysel"))
+    div().flex_shrink_0().whitespace_nowrap().px(px(6.)).py(px(1.)).rounded(crate::theme::radius_full()).border_1().border_color(p.border).text_size(px(10.)).text_color(p.text_secondary).child(t!("Deneysel"))
 }
 
 /// Which page is shown and which expanders are open (kept while the app runs).
@@ -268,7 +268,7 @@ fn found_mark(title: &str, p: &Palette, row: Div) -> Div {
     if collecting() || !FIND.with(|f| f.borrow().as_ref().is_some_and(|t| t.title == title)) {
         return row;
     }
-    row.relative().rounded(theme::RADIUS).bg(p.accent.opacity(0.18)).child(
+    row.relative().rounded(crate::theme::radius()).bg(p.accent.opacity(0.18)).child(
         canvas(
             |_, _, _| (),
             |bounds, _, window, _| {
@@ -568,13 +568,13 @@ pub(crate) fn switch(id: impl Into<ElementId>, p: &Palette, on: bool, toggle: im
             .h(px(20.))
             .px(px(3.))
             .items_center()
-            .rounded_full()
+            .rounded(crate::theme::radius_full())
             .border_1()
             // Tab reaches the switch, Enter / Space flips it
             .tab_index(0)
             .when(on, |d| d.bg(p.accent).border_color(p.accent).justify_end())
             .when(!on, |d| d.border_color(p.text_secondary).hover(|s| s.bg(p.hover)))
-            .child(div().size(px(12.)).rounded_full().bg(knob))
+            .child(div().size(px(12.)).rounded(crate::theme::radius_full()).bg(knob))
             .on_click(move |_, window, cx| toggle(window, cx))
             .into_any_element()
     };
@@ -718,7 +718,7 @@ pub(crate) fn button(id: impl Into<ElementId>, p: &Palette, label: impl Into<Sha
         .px_4()
         .flex()
         .items_center()
-        .rounded(theme::RADIUS_SM)
+        .rounded(crate::theme::radius_sm())
         .bg(p.hover)
         .border_1()
         .border_color(p.border)
@@ -746,11 +746,11 @@ fn icon_button(id: impl Into<ElementId>, p: &Palette, icon: L, tip: impl Into<Sh
         .tab_index(0)
         .active(|s| s.opacity(0.8));
     let styled = if p.liquid {
-        base.rounded_full()
+        base.rounded(crate::theme::radius_full())
             .bg(crate::liquid::dropdown_fill(dark, false))
             .hover(move |s| s.bg(crate::liquid::dropdown_fill(dark, true)))
     } else {
-        base.rounded(theme::RADIUS_SM)
+        base.rounded(crate::theme::radius_sm())
             .bg(p.hover)
             .border_1()
             .border_color(p.border)
@@ -812,7 +812,7 @@ pub(crate) fn card_body(p: &Palette, icon: L, title: SharedString, desc: Option<
 }
 
 pub(crate) fn shell(p: &Palette) -> Div {
-    v_flex().w_full().rounded(theme::RADIUS).bg(p.hover).border_1().border_color(p.border)
+    v_flex().w_full().rounded(crate::theme::radius()).bg(p.hover).border_1().border_color(p.border)
 }
 
 /// One setting row.
@@ -939,7 +939,7 @@ fn expander(key: &'static str, p: &Palette, icon: L, title: &str, desc: Option<&
         .flex()
         .items_center()
         .justify_center()
-        .rounded(theme::RADIUS_SM)
+        .rounded(crate::theme::radius_sm())
         .child(Icon::new(if open { L::ChevronUp } else { L::ChevronDown }).size(px(14.)));
     // The whole header opens and closes the card, as Windows 11's own Settings do (issue 392: only the small arrow did). A control
     // in the header (a switch, a list) keeps its press to itself, or using it would also open or close the card.
@@ -947,7 +947,7 @@ fn expander(key: &'static str, p: &Palette, icon: L, title: &str, desc: Option<&
     let header_control = h_flex().gap_2().items_center().children(control).child(chevron).into_any_element();
     let body = div()
         .id(SharedString::from(format!("exp-head-{key}")))
-        .rounded(theme::RADIUS)
+        .rounded(crate::theme::radius())
         .cursor_pointer()
         .hover(|s| s.bg(p.pressed))
         .on_click(move |_, window, cx| {
@@ -1112,7 +1112,7 @@ pub fn render(p: &Palette, window: &mut Window, cx: &mut App, lens_owner: bool, 
                 .px_2()
                 .gap_1()
                 .items_center()
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .bg(p.hover)
                 .border_1()
                 .border_color(p.border)
@@ -1139,7 +1139,7 @@ pub fn render(p: &Palette, window: &mut Window, cx: &mut App, lens_owner: bool, 
                 .gap_3()
                 .items_center()
                 .relative()
-                .rounded(if lens { crate::glass::row_radius(36.) } else { theme::RADIUS_SM })
+                .rounded(crate::theme::corner(if lens { crate::glass::row_radius(36.) } else { crate::theme::radius_sm() }))
                 .text_sm()
                 .when(on && !lens, |d| d.bg(p.selection).child(theme::selection_pill(p)))
                 .when(on && lens && crate::glass::lens_phase(crate::look::window::hwnd_of(window), crate::glass::SLOT_SETTINGS) != crate::glass::LensPhase::Rest, |d| {
@@ -1420,7 +1420,7 @@ fn quick_search_cards(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement
         .id("qs-keys")
         .px_3()
         .py_1()
-        .rounded(px(4.))
+        .rounded(crate::theme::corner(px(4.)))
         .border_1()
         .border_color(if warn { p.danger } else { p.border })
         .text_sm()
@@ -1964,7 +1964,7 @@ fn hidden_drives_card(p: &Palette, s: &Settings) -> AnyElement {
                 .px_2p5()
                 .gap_1p5()
                 .items_center()
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .border_1()
                 .border_color(if off { p.accent } else { p.border })
                 .bg(p.hover)
@@ -2012,7 +2012,7 @@ fn more_hidden_row(p: &Palette, bar_hidden: &[String]) -> AnyElement {
                 .px_2p5()
                 .gap_1p5()
                 .items_center()
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .border_1()
                 .border_color(if off { p.accent } else { p.border })
                 .bg(p.hover)
@@ -2064,7 +2064,7 @@ fn hidden_commands_card(p: &Palette, s: &Settings) -> AnyElement {
                 .px_2p5()
                 .gap_1p5()
                 .items_center()
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .border_1()
                 .border_color(if off { p.accent } else { p.border })
                 .bg(p.hover)
@@ -2109,7 +2109,7 @@ fn hidden_places_card(p: &Palette, s: &Settings) -> AnyElement {
                 .px_2p5()
                 .gap_1p5()
                 .items_center()
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .border_1()
                 .border_color(p.accent)
                 .bg(p.hover)
@@ -2152,7 +2152,7 @@ fn accent_card(p: &Palette, s: &Settings) -> AnyElement {
             .px_3()
             .flex()
             .items_center()
-            .rounded(theme::RADIUS_SM)
+            .rounded(crate::theme::radius_sm())
             .border_1()
             .border_color(if on { p.accent } else { p.border })
             .bg(p.hover)
@@ -2171,7 +2171,7 @@ fn accent_card(p: &Palette, s: &Settings) -> AnyElement {
             div()
                 .id(("accent-choice", i))
                 .size(px(24.))
-                .rounded_full()
+                .rounded(crate::theme::radius_full())
                 .bg(gpui_kit::rgb(c))
                 .border_2()
                 .border_color(if on { p.text } else { gpui_kit::transparent_black() })
@@ -2446,7 +2446,7 @@ pub(crate) fn slider_for(spec: SliderSpec, p: &Palette, value: u8, focus: FocusH
         .h(px(24.))
         .flex_shrink_0()
         .cursor_pointer()
-        .rounded(px(12.))
+        .rounded(crate::theme::corner(px(12.)))
         .border_1()
         .border_color(transparent_black())
         .track_focus(&focus)
@@ -2466,9 +2466,9 @@ pub(crate) fn slider_for(spec: SliderSpec, p: &Palette, value: u8, focus: FocusH
                 .right(px(THUMB / 2.0))
                 .top(px(10.))
                 .h(px(4.))
-                .rounded_full()
+                .rounded(crate::theme::radius_full())
                 .bg(p.pressed)
-                .child(div().h_full().rounded_full().bg(p.accent).w(relative(frac))),
+                .child(div().h_full().rounded(crate::theme::radius_full()).bg(p.accent).w(relative(frac))),
         )
         .child(
             // The thumb's lane is the slider's inner width less one thumb, and the thumb sits at a share of it. Measured from the
@@ -2480,11 +2480,11 @@ pub(crate) fn slider_for(spec: SliderSpec, p: &Palette, value: u8, focus: FocusH
                     .top_0()
                     .left(relative(frac))
                     .size(px(THUMB))
-                    .rounded_full()
+                    .rounded(crate::theme::radius_full())
                     .bg(p.card_bg)
                     .border_1()
                     .border_color(p.border)
-                    .child(div().m(px(4.)).size(px(8.)).rounded_full().bg(p.accent)),
+                    .child(div().m(px(4.)).size(px(8.)).rounded(crate::theme::radius_full()).bg(p.accent)),
             ),
         )
     };
@@ -2566,9 +2566,9 @@ pub(crate) fn slider_frozen(p: &Palette, value: u8, max: u8) -> AnyElement {
                 .right(px(THUMB / 2.0))
                 .top(px(10.))
                 .h(px(4.))
-                .rounded_full()
+                .rounded(crate::theme::radius_full())
                 .bg(p.pressed)
-                .child(div().h_full().rounded_full().bg(p.text_secondary).w(relative(frac))),
+                .child(div().h_full().rounded(crate::theme::radius_full()).bg(p.text_secondary).w(relative(frac))),
         )
         .child(
             div().absolute().top(px(3.)).left_0().right(px(THUMB)).h(px(THUMB)).child(
@@ -2577,11 +2577,11 @@ pub(crate) fn slider_frozen(p: &Palette, value: u8, max: u8) -> AnyElement {
                     .top_0()
                     .left(relative(frac))
                     .size(px(THUMB))
-                    .rounded_full()
+                    .rounded(crate::theme::radius_full())
                     .bg(p.card_bg)
                     .border_1()
                     .border_color(p.border)
-                    .child(div().m(px(4.)).size(px(8.)).rounded_full().bg(p.text_secondary)),
+                    .child(div().m(px(4.)).size(px(8.)).rounded(crate::theme::radius_full()).bg(p.text_secondary)),
             ),
         )
         .into_any_element()
@@ -2656,6 +2656,13 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                 vec![(ThemePref::System, t!("Sistem ayarını kullan").into()), (ThemePref::Light, crate::i18n::tx("Açık", "Light").into()), (ThemePref::Dark, t!("Koyu").into()), (ThemePref::Black, t!("Siyah (OLED)").into())],
                 |s, v| s.theme = v,
             ),
+        )),
+        (ag(AppearanceGroup::Theme), card(
+            p,
+            L::AppWindow,
+            t!("Köşeler dik (kare)"),
+            Some(t!("Arayüzün bütün köşeleri düz olur: kartlar, düğmeler, menüler, kutular ve pencere çerçeveleri. Kapalıyken köşeler özgün hâlinde, yuvarlak kalır.")),
+            sw("square-corners", p, s.square_corners, |s, v| s.square_corners = v),
         )),
         (ag(AppearanceGroup::Theme), card(
             p,
@@ -2955,7 +2962,7 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     let tint = s.tint;
     let pp = *p;
     let swatch_now: AnyElement = match tint {
-        Some(c) => div().size(px(20.)).rounded(px(4.)).bg(rgb(c)).border_1().border_color(p.border).into_any_element(),
+        Some(c) => div().size(px(20.)).rounded(crate::theme::corner(px(4.))).bg(rgb(c)).border_1().border_color(p.border).into_any_element(),
         None => div().text_sm().text_color(p.text_secondary).child(t!("Varsayılan")).into_any_element(),
     };
     v.push((ag(AppearanceGroup::Theme), expander(
@@ -2973,7 +2980,7 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                     .gap_1()
                     .items_center()
                     .p_1()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .border_1()
                     .border_color(if selected { pp.accent } else { transparent_black() })
                     .hover(|s| s.bg(pp.pressed))
@@ -2981,7 +2988,7 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                         div()
                             .w_full()
                             .h(px(44.))
-                            .rounded(theme::RADIUS_SM)
+                            .rounded(crate::theme::radius_sm())
                             .border_1()
                             .border_color(pp.border)
                             .when_some(color, |d, c| d.bg(hsla_alpha(c, 0.55)))
@@ -4117,7 +4124,7 @@ fn files(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                     .py_2()
                     .gap_2()
                     .items_center()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .bg(hsla_alpha(0xFCE100, 0.12))
                     .child(Icon::new(L::CircleAlert).size(px(14.)).text_color(rgb(0xFCE100)))
                     // (wrapped: a longer language ran out of the box, issue 283)
@@ -4237,7 +4244,7 @@ fn actions(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                 .w(px(380.))
                 .h(px(32.))
                 .px_2()
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .justify_between()
                 .items_center()
                 .text_sm()
@@ -4258,7 +4265,7 @@ fn actions(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                             div()
                                 .px_2()
                                 .py_0p5()
-                                .rounded(px(4.))
+                                .rounded(crate::theme::corner(px(4.)))
                                 .border_1()
                                 .border_color(p.border)
                                 .text_xs()
@@ -4280,7 +4287,7 @@ fn actions(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
                                 div()
                                     .id(("kb-reset", i))
                                     .px_1()
-                                    .rounded(theme::RADIUS_SM)
+                                    .rounded(crate::theme::radius_sm())
                                     .text_xs()
                                     .text_color(p.text_secondary)
                                     .hover(|s| s.bg(p.pressed))
@@ -4334,7 +4341,7 @@ fn tags(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
                     div()
                         .id(("tag-color", id as usize))
                         .size(px(18.))
-                        .rounded_full()
+                        .rounded(crate::theme::radius_full())
                         .bg(rgb(color))
                         .cursor_pointer()
                         .on_click(move |ev: &ClickEvent, window, cx| {
@@ -4727,7 +4734,7 @@ fn menu_button(id: &'static str, p: &Palette, label: impl Into<SharedString>, it
         .flex()
         .items_center()
         .gap_2()
-        .rounded(theme::RADIUS_SM)
+        .rounded(crate::theme::radius_sm())
         .bg(p.hover)
         .border_1()
         .border_color(p.border)
@@ -6133,7 +6140,7 @@ fn index_exclusions(p: &Palette, s: &Settings) -> AnyElement {
                     div()
                         .id(("idx-excl-rm", i))
                         .p_1()
-                        .rounded(theme::RADIUS_SM)
+                        .rounded(crate::theme::radius_sm())
                         .hover(|st| st.bg(p.pressed))
                         .child(Icon::new(L::X).size(px(14.)).text_color(p.text_secondary))
                         .on_click(move |_, _, cx| {

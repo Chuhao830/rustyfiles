@@ -496,7 +496,7 @@ impl LookWindow {
             .flex()
             .items_center()
             .justify_center()
-            .rounded(theme::RADIUS_SM)
+            .rounded(crate::theme::radius_sm())
             .when(active, |d| d.bg(p.selection))
             .hover(|s| s.bg(p.hover))
             .active(|s| s.bg(p.pressed))
@@ -587,7 +587,7 @@ impl LookWindow {
     fn render_more(&self, p: &Palette, cx: &mut Context<Self>) -> impl IntoElement {
         let show_reload = cx.global::<LookSettings>().look_show_reload;
         let item = |id: &'static str, label: &'static str| {
-            div().id(id).px_3().py_1p5().rounded(theme::RADIUS_SM).text_sm().hover(|s| s.bg(p.hover)).child(label)
+            div().id(id).px_3().py_1p5().rounded(crate::theme::radius_sm()).text_sm().hover(|s| s.bg(p.hover)).child(label)
         };
         v_flex()
             .absolute()
@@ -600,7 +600,7 @@ impl LookWindow {
             .bg(p.card_bg)
             .border_1()
             .border_color(p.border)
-            .rounded(theme::RADIUS_SM)
+            .rounded(crate::theme::radius_sm())
             .shadow_lg()
             .text_color(p.text)
             .when(!show_reload, |d| {
@@ -621,7 +621,7 @@ impl LookWindow {
                     .id(("more-viewer", i))
                     .px_3()
                     .py_1p5()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .text_sm()
                     .hover(|s| s.bg(p.hover))
                     .child(m.label.clone())
