@@ -1,0 +1,661 @@
+diff --git a/crates/rf-app/src/glass.rs b/crates/rf-app/src/glass.rs
+index 6e26d8a..8e1186b 100644
+--- a/crates/rf-app/src/glass.rs
++++ b/crates/rf-app/src/glass.rs
+@@ -269,7 +269,8 @@ pub fn lens_phase(hwnd: isize, slot: u8) -> LensPhase {
+ /// How round a list row is while the glass lens marks the selection: as round as the lens on a row of that height, so the hover
+ /// behind another row has the lens's corners (it had the plain 6 px ones beside the lens's 14).
+ pub fn row_radius(height: f32) -> Pixels {
+-    px((height / 2.0).min(LENS_MAX_RADIUS))
++    // (square corners: the lens is a straight band, as everything else is then)
++    crate::theme::corner(px((height / 2.0).min(LENS_MAX_RADIUS)))
+ }
+ 
+ pub fn lens_stand_in(dark: bool, height: f32) -> impl IntoElement {
+@@ -279,7 +280,7 @@ pub fn lens_stand_in(dark: bool, height: f32) -> impl IntoElement {
+         .top_0()
+         .left_0()
+         .size_full()
+-        .rounded(px((height / 2.0).min(LENS_MAX_RADIUS)))
++        .rounded(crate::theme::corner(px((height / 2.0).min(LENS_MAX_RADIUS))))
+         .bg(gpui_kit::hsla(0., 0., 1., fill))
+         .border_1()
+         .border_color(gpui_kit::hsla(0., 0., 1., edge))
+diff --git a/crates/rf-app/src/i18n_en.rs b/crates/rf-app/src/i18n_en.rs
+index 5acf445..c8dcfaf 100644
+--- a/crates/rf-app/src/i18n_en.rs
++++ b/crates/rf-app/src/i18n_en.rs
+@@ -2294,6 +2294,11 @@ pub const EN: &[(&str, &str)] = &[
+     ("Ana sayfaya dön", "Go to Home"),
+     ("Ekle:", "Insert:"),
+     ("Köşe yuvarlaklığı", "Corner roundness"),
++    ("Köşeler dik (kare)", "Square corners"),
++    (
++        "Arayüzün bütün köşeleri düz olur: kartlar, düğmeler, menüler, kutular ve pencere çerçeveleri. Kapalıyken köşeler özgün hâlinde, yuvarlak kalır.",
++        "Every corner of the interface is square: cards, buttons, menus, boxes and the window frames. Off, the corners stay as they always were, round.",
++    ),
+     ("Önizleme boyutu", "Preview size"),
+     ("Her zaman klasik Windows menüsü", "Always the classic Windows menu"),
+     ("Shift+sağ tık Windows'un klasik menüsünü açsın", "Shift+right-click opens Windows' classic menu"),
+diff --git a/crates/rf-app/src/look/viewers/rtl_markdown.rs b/crates/rf-app/src/look/viewers/rtl_markdown.rs
+index f971006..604eb44 100644
+--- a/crates/rf-app/src/look/viewers/rtl_markdown.rs
++++ b/crates/rf-app/src/look/viewers/rtl_markdown.rs
+@@ -507,7 +507,7 @@ fn render_block(block: &Block, colors: Colors, up: Pixels, inside: Option<bool>,
+                 .bg(surface)
+                 .border_1()
+                 .border_color(border)
+-                .rounded(px(6.))
++                .rounded(crate::theme::corner(px(6.)))
+                 .overflow_hidden()
+                 .children(rows.iter().enumerate().map(|(r, row)| {
+                     div()
+@@ -550,7 +550,7 @@ fn render_block(block: &Block, colors: Colors, up: Pixels, inside: Option<bool>,
+                 .bg(tokens.accent)
+                 .border_1()
+                 .border_color(tokens.border)
+-                .rounded(px(6.))
++                .rounded(crate::theme::corner(px(6.)))
+                 .font_family(type_.mono.clone())
+                 .text_size(type_.mono_md.size)
+                 .line_height(relative(1.6))
+@@ -1056,7 +1056,7 @@ impl Element for RtlText {
+                 .collect();
+             for (_, x) in marked.iter().filter(|(m, _)| m.code) {
+                 let b = Bounds::new(point(left + px(x.start) - px(2.), origin.y + lh * 0.08), size(px(x.end - x.start) + px(4.), lh * 0.84));
+-                window.paint_quad(fill(b, self.colors.code_bg).corner_radii(px(3.)));
++                window.paint_quad(fill(b, self.colors.code_bg).corner_radii(crate::theme::corner(px(3.))));
+             }
+             let align = if laid.right { TextAlign::Right } else { TextAlign::Left };
+             let _ = row.line.paint(origin, lh, align, Some(bounds.size.width), window, cx);
+diff --git a/crates/rf-app/src/settings.rs b/crates/rf-app/src/settings.rs
+index 147601e..8cb0cbb 100644
+--- a/crates/rf-app/src/settings.rs
++++ b/crates/rf-app/src/settings.rs
+@@ -926,6 +926,10 @@ pub struct Settings {
+     pub hidden_places: Vec<String>,
+     /// The accent colour of rustyfiles as "#RRGGBB"; empty: Windows' own accent (Settings > Appearance).
+     pub accent_color: String,
++    /// Every corner of the interface square instead of round (Settings › Appearance › "Square corners"; off: the original look).
++    /// Read at paint time through `crate::theme::corner`, the toolkit's own widgets through its `Theme::radius`, and the window
++    /// frames through `rf_win::window::set_square_corners` — one switch for the whole app, no restart.
++    pub square_corners: bool,
+     /// The user's own programs for kinds of files (Settings > File types; `rf_core::openrules`): the first program of a list opens
+     /// such a file on a double click, all of them stand first under "Open with". Only rustyfiles follows them.
+     pub open_rules: Vec<rf_core::openrules::OpenRule>,
+@@ -1758,6 +1762,8 @@ impl Default for Settings {
+             hidden_drives: Vec::new(),
+             hidden_places: Vec::new(),
+             accent_color: String::new(),
++            // off: the rounded corners the app always had
++            square_corners: false,
+             open_rules: Vec::new(),
+             open_packaged_alone: false,
+             run_in_background: true,
+@@ -2527,7 +2533,12 @@ impl Settings {
+     }
+ 
+     pub(crate) fn apply_side_effects(&self) {
+-        rf_win::dock::layout::set_radius(self.dock_corner_radius as f32);
++        // (every corner of the app: our own surfaces read it at paint time, the toolkit's widgets in `apply_component_theme`, the
++        // window frames in rf-win)
++        crate::theme::set_square_corners(self.square_corners);
++        rf_win::window::set_square_corners(self.square_corners);
++        // (square corners win over the dock's own radius: the islands are part of the interface)
++        rf_win::dock::layout::set_radius(if self.square_corners { 0.0 } else { self.dock_corner_radius as f32 });
+         rf_win::dock::preview::set_size(self.dock_preview_size.max(1) as f32 / 100.0);
+         sync_name_index(self.name_index, &self.index_excluded, self.index_hard_drives, &self.index_drives, &self.index_clouds);
+         crate::i18n::set(self.language);
+@@ -2654,6 +2665,10 @@ pub fn follow_system_appearance(cx: &mut App) {
+     }
+ }
+ 
++/// The toolkit theme's own corner radii (6 px, and 8 px for dialogs and notifications), read the first time
++/// [`apply_component_theme`] runs and kept, so that turning "Square corners" off puts back exactly what the theme had.
++static ROUNDED_RADII: std::sync::OnceLock<(Pixels, Pixels)> = std::sync::OnceLock::new();
++
+ /// Keeps gpui-component widgets (inputs, menus) in the same light/dark mode as our palette.
+ pub fn apply_component_theme(cx: &mut App) {
+     use gpui_kit::component::theme::{Theme, ThemeMode};
+@@ -2665,6 +2680,18 @@ pub fn apply_component_theme(cx: &mut App) {
+     // The component root paints the theme background under every window; keep it clear so
+     // the Mica backdrop shows through (our own surfaces bring their own fills).
+     Theme::update(cx, |t| t.background = gpui_kit::transparent_black());
++    // Settings › "Square corners": the toolkit's own widgets (inputs, menus, tooltips, dialogs, slider thumbs, scrollbars) take
++    // their radius from the theme, so zeroing it squares them with the rest of the app. The theme's own radii are remembered the
++    // first time they are seen (`Theme::change` does not reset them), so turning the switch off gives the original look back.
++    let own = *ROUNDED_RADII.get_or_init(|| {
++        let t = cx.global::<Theme>();
++        (t.radius, t.radius_lg)
++    });
++    let (radius, radius_lg) = if cx.global::<Settings>().square_corners { (px(0.), px(0.)) } else { own };
++    Theme::update(cx, |t| {
++        t.radius = radius;
++        t.radius_lg = radius_lg;
++    });
+     // Selected text in the inputs (the address bar, rename, search) in the accent: the toolkit's own light selection was all but
+     // invisible on our light surfaces (issue 726).
+     Theme::update(cx, |t| {
+@@ -2726,6 +2753,12 @@ pub fn update(cx: &mut App, f: impl FnOnce(&mut Settings)) {
+     }
+     s.apply_side_effects();
+     apply_component_theme(cx);
++    if s.square_corners != old.square_corners {
++        // (the frame is Windows' own: every window that is open now asks for its corners again, one opened later asks when it is made)
++        for handle in cx.windows() {
++            let _ = handle.update(cx, |_, window, _| rf_win::window::reapply_corners(crate::look::window::hwnd_of(window)));
++        }
++    }
+     let icon_pack_changed = s.icon_theme != old.icon_theme || s.icon_theme_pack != old.icon_theme_pack;
+     let theme_changed = s.theme != old.theme;
+     std::thread::spawn(move || {
+@@ -2796,6 +2829,18 @@ mod tests {
+         assert_eq!(back.pinned, Some(vec![url]), "{text}");
+     }
+ 
++    /// A settings file written before the switch existed has no `square_corners` key: it keeps the rounded look it had, and a choice
++    /// made here survives a save and a load.
++    #[test]
++    fn square_corners_default_to_off_and_survive_a_save() {
++        let old = Settings::parse_migrated("theme = \"dark\"\n").unwrap();
++        assert!(!old.square_corners, "an old file keeps the corners it always had");
++        let s = Settings { square_corners: true, ..Settings::default() };
++        let text = toml::to_string(&s).unwrap();
++        assert!(text.contains("square_corners = true"), "{text}");
++        assert!(Settings::parse_migrated(&text).unwrap().square_corners);
++    }
++
+     #[test]
+     fn the_dock_stays_on_the_graphics_card_unless_the_user_chose_the_software_renderer() {
+         use super::{RendererPref as P, renderer_mode};
+diff --git a/crates/rf-app/src/settings_view.rs b/crates/rf-app/src/settings_view.rs
+index 3202dd6..9eed079 100644
+--- a/crates/rf-app/src/settings_view.rs
++++ b/crates/rf-app/src/settings_view.rs
+@@ -78,7 +78,7 @@ fn page_title(page: Page, name: &str) -> String {
+ 
+ /// The quiet pill next to an experimental page's name in the page list (the same for every such page).
+ fn experimental_pill(p: &Palette) -> Div {
+-    div().flex_shrink_0().whitespace_nowrap().px(px(6.)).py(px(1.)).rounded_full().border_1().border_color(p.border).text_size(px(10.)).text_color(p.text_secondary).child(t!("Deneysel"))
++    div().flex_shrink_0().whitespace_nowrap().px(px(6.)).py(px(1.)).rounded(crate::theme::radius_full()).border_1().border_color(p.border).text_size(px(10.)).text_color(p.text_secondary).child(t!("Deneysel"))
+ }
+ 
+ /// Which page is shown and which expanders are open (kept while the app runs).
+@@ -268,7 +268,7 @@ fn found_mark(title: &str, p: &Palette, row: Div) -> Div {
+     if collecting() || !FIND.with(|f| f.borrow().as_ref().is_some_and(|t| t.title == title)) {
+         return row;
+     }
+-    row.relative().rounded(theme::RADIUS).bg(p.accent.opacity(0.18)).child(
++    row.relative().rounded(crate::theme::radius()).bg(p.accent.opacity(0.18)).child(
+         canvas(
+             |_, _, _| (),
+             |bounds, _, window, _| {
+@@ -568,13 +568,13 @@ pub(crate) fn switch(id: impl Into<ElementId>, p: &Palette, on: bool, toggle: im
+             .h(px(20.))
+             .px(px(3.))
+             .items_center()
+-            .rounded_full()
++            .rounded(crate::theme::radius_full())
+             .border_1()
+             // Tab reaches the switch, Enter / Space flips it
+             .tab_index(0)
+             .when(on, |d| d.bg(p.accent).border_color(p.accent).justify_end())
+             .when(!on, |d| d.border_color(p.text_secondary).hover(|s| s.bg(p.hover)))
+-            .child(div().size(px(12.)).rounded_full().bg(knob))
++            .child(div().size(px(12.)).rounded(crate::theme::radius_full()).bg(knob))
+             .on_click(move |_, window, cx| toggle(window, cx))
+             .into_any_element()
+     };
+@@ -718,7 +718,7 @@ pub(crate) fn button(id: impl Into<ElementId>, p: &Palette, label: impl Into<Sha
+         .px_4()
+         .flex()
+         .items_center()
+-        .rounded(theme::RADIUS_SM)
++        .rounded(crate::theme::radius_sm())
+         .bg(p.hover)
+         .border_1()
+         .border_color(p.border)
+@@ -746,11 +746,11 @@ fn icon_button(id: impl Into<ElementId>, p: &Palette, icon: L, tip: impl Into<Sh
+         .tab_index(0)
+         .active(|s| s.opacity(0.8));
+     let styled = if p.liquid {
+-        base.rounded_full()
++        base.rounded(crate::theme::radius_full())
+             .bg(crate::liquid::dropdown_fill(dark, false))
+             .hover(move |s| s.bg(crate::liquid::dropdown_fill(dark, true)))
+     } else {
+-        base.rounded(theme::RADIUS_SM)
++        base.rounded(crate::theme::radius_sm())
+             .bg(p.hover)
+             .border_1()
+             .border_color(p.border)
+@@ -812,7 +812,7 @@ pub(crate) fn card_body(p: &Palette, icon: L, title: SharedString, desc: Option<
+ }
+ 
+ pub(crate) fn shell(p: &Palette) -> Div {
+-    v_flex().w_full().rounded(theme::RADIUS).bg(p.hover).border_1().border_color(p.border)
++    v_flex().w_full().rounded(crate::theme::radius()).bg(p.hover).border_1().border_color(p.border)
+ }
+ 
+ /// One setting row.
+@@ -939,7 +939,7 @@ fn expander(key: &'static str, p: &Palette, icon: L, title: &str, desc: Option<&
+         .flex()
+         .items_center()
+         .justify_center()
+-        .rounded(theme::RADIUS_SM)
++        .rounded(crate::theme::radius_sm())
+         .child(Icon::new(if open { L::ChevronUp } else { L::ChevronDown }).size(px(14.)));
+     // The whole header opens and closes the card, as Windows 11's own Settings do (issue 392: only the small arrow did). A control
+     // in the header (a switch, a list) keeps its press to itself, or using it would also open or close the card.
+@@ -947,7 +947,7 @@ fn expander(key: &'static str, p: &Palette, icon: L, title: &str, desc: Option<&
+     let header_control = h_flex().gap_2().items_center().children(control).child(chevron).into_any_element();
+     let body = div()
+         .id(SharedString::from(format!("exp-head-{key}")))
+-        .rounded(theme::RADIUS)
++        .rounded(crate::theme::radius())
+         .cursor_pointer()
+         .hover(|s| s.bg(p.pressed))
+         .on_click(move |_, window, cx| {
+@@ -1112,7 +1112,7 @@ pub fn render(p: &Palette, window: &mut Window, cx: &mut App, lens_owner: bool,
+                 .px_2()
+                 .gap_1()
+                 .items_center()
+-                .rounded(theme::RADIUS_SM)
++                .rounded(crate::theme::radius_sm())
+                 .bg(p.hover)
+                 .border_1()
+                 .border_color(p.border)
+@@ -1139,7 +1139,7 @@ pub fn render(p: &Palette, window: &mut Window, cx: &mut App, lens_owner: bool,
+                 .gap_3()
+                 .items_center()
+                 .relative()
+-                .rounded(if lens { crate::glass::row_radius(36.) } else { theme::RADIUS_SM })
++                .rounded(crate::theme::corner(if lens { crate::glass::row_radius(36.) } else { crate::theme::radius_sm() }))
+                 .text_sm()
+                 .when(on && !lens, |d| d.bg(p.selection).child(theme::selection_pill(p)))
+                 .when(on && lens && crate::glass::lens_phase(crate::look::window::hwnd_of(window), crate::glass::SLOT_SETTINGS) != crate::glass::LensPhase::Rest, |d| {
+@@ -1420,7 +1420,7 @@ fn quick_search_cards(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement
+         .id("qs-keys")
+         .px_3()
+         .py_1()
+-        .rounded(px(4.))
++        .rounded(crate::theme::corner(px(4.)))
+         .border_1()
+         .border_color(if warn { p.danger } else { p.border })
+         .text_sm()
+@@ -1964,7 +1964,7 @@ fn hidden_drives_card(p: &Palette, s: &Settings) -> AnyElement {
+                 .px_2p5()
+                 .gap_1p5()
+                 .items_center()
+-                .rounded(theme::RADIUS_SM)
++                .rounded(crate::theme::radius_sm())
+                 .border_1()
+                 .border_color(if off { p.accent } else { p.border })
+                 .bg(p.hover)
+@@ -2012,7 +2012,7 @@ fn more_hidden_row(p: &Palette, bar_hidden: &[String]) -> AnyElement {
+                 .px_2p5()
+                 .gap_1p5()
+                 .items_center()
+-                .rounded(theme::RADIUS_SM)
++                .rounded(crate::theme::radius_sm())
+                 .border_1()
+                 .border_color(if off { p.accent } else { p.border })
+                 .bg(p.hover)
+@@ -2064,7 +2064,7 @@ fn hidden_commands_card(p: &Palette, s: &Settings) -> AnyElement {
+                 .px_2p5()
+                 .gap_1p5()
+                 .items_center()
+-                .rounded(theme::RADIUS_SM)
++                .rounded(crate::theme::radius_sm())
+                 .border_1()
+                 .border_color(if off { p.accent } else { p.border })
+                 .bg(p.hover)
+@@ -2109,7 +2109,7 @@ fn hidden_places_card(p: &Palette, s: &Settings) -> AnyElement {
+                 .px_2p5()
+                 .gap_1p5()
+                 .items_center()
+-                .rounded(theme::RADIUS_SM)
++                .rounded(crate::theme::radius_sm())
+                 .border_1()
+                 .border_color(p.accent)
+                 .bg(p.hover)
+@@ -2152,7 +2152,7 @@ fn accent_card(p: &Palette, s: &Settings) -> AnyElement {
+             .px_3()
+             .flex()
+             .items_center()
+-            .rounded(theme::RADIUS_SM)
++            .rounded(crate::theme::radius_sm())
+             .border_1()
+             .border_color(if on { p.accent } else { p.border })
+             .bg(p.hover)
+@@ -2171,7 +2171,7 @@ fn accent_card(p: &Palette, s: &Settings) -> AnyElement {
+             div()
+                 .id(("accent-choice", i))
+                 .size(px(24.))
+-                .rounded_full()
++                .rounded(crate::theme::radius_full())
+                 .bg(gpui_kit::rgb(c))
+                 .border_2()
+                 .border_color(if on { p.text } else { gpui_kit::transparent_black() })
+@@ -2446,7 +2446,7 @@ pub(crate) fn slider_for(spec: SliderSpec, p: &Palette, value: u8, focus: FocusH
+         .h(px(24.))
+         .flex_shrink_0()
+         .cursor_pointer()
+-        .rounded(px(12.))
++        .rounded(crate::theme::corner(px(12.)))
+         .border_1()
+         .border_color(transparent_black())
+         .track_focus(&focus)
+@@ -2466,9 +2466,9 @@ pub(crate) fn slider_for(spec: SliderSpec, p: &Palette, value: u8, focus: FocusH
+                 .right(px(THUMB / 2.0))
+                 .top(px(10.))
+                 .h(px(4.))
+-                .rounded_full()
++                .rounded(crate::theme::radius_full())
+                 .bg(p.pressed)
+-                .child(div().h_full().rounded_full().bg(p.accent).w(relative(frac))),
++                .child(div().h_full().rounded(crate::theme::radius_full()).bg(p.accent).w(relative(frac))),
+         )
+         .child(
+             // The thumb's lane is the slider's inner width less one thumb, and the thumb sits at a share of it. Measured from the
+@@ -2480,11 +2480,11 @@ pub(crate) fn slider_for(spec: SliderSpec, p: &Palette, value: u8, focus: FocusH
+                     .top_0()
+                     .left(relative(frac))
+                     .size(px(THUMB))
+-                    .rounded_full()
++                    .rounded(crate::theme::radius_full())
+                     .bg(p.card_bg)
+                     .border_1()
+                     .border_color(p.border)
+-                    .child(div().m(px(4.)).size(px(8.)).rounded_full().bg(p.accent)),
++                    .child(div().m(px(4.)).size(px(8.)).rounded(crate::theme::radius_full()).bg(p.accent)),
+             ),
+         )
+     };
+@@ -2566,9 +2566,9 @@ pub(crate) fn slider_frozen(p: &Palette, value: u8, max: u8) -> AnyElement {
+                 .right(px(THUMB / 2.0))
+                 .top(px(10.))
+                 .h(px(4.))
+-                .rounded_full()
++                .rounded(crate::theme::radius_full())
+                 .bg(p.pressed)
+-                .child(div().h_full().rounded_full().bg(p.text_secondary).w(relative(frac))),
++                .child(div().h_full().rounded(crate::theme::radius_full()).bg(p.text_secondary).w(relative(frac))),
+         )
+         .child(
+             div().absolute().top(px(3.)).left_0().right(px(THUMB)).h(px(THUMB)).child(
+@@ -2577,11 +2577,11 @@ pub(crate) fn slider_frozen(p: &Palette, value: u8, max: u8) -> AnyElement {
+                     .top_0()
+                     .left(relative(frac))
+                     .size(px(THUMB))
+-                    .rounded_full()
++                    .rounded(crate::theme::radius_full())
+                     .bg(p.card_bg)
+                     .border_1()
+                     .border_color(p.border)
+-                    .child(div().m(px(4.)).size(px(8.)).rounded_full().bg(p.text_secondary)),
++                    .child(div().m(px(4.)).size(px(8.)).rounded(crate::theme::radius_full()).bg(p.text_secondary)),
+             ),
+         )
+         .into_any_element()
+@@ -2657,6 +2657,13 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
+                 |s, v| s.theme = v,
+             ),
+         )),
++        (ag(AppearanceGroup::Theme), card(
++            p,
++            L::AppWindow,
++            t!("Köşeler dik (kare)"),
++            Some(t!("Arayüzün bütün köşeleri düz olur: kartlar, düğmeler, menüler, kutular ve pencere çerçeveleri. Kapalıyken köşeler özgün hâlinde, yuvarlak kalır.")),
++            sw("square-corners", p, s.square_corners, |s, v| s.square_corners = v),
++        )),
+         (ag(AppearanceGroup::Theme), card(
+             p,
+             L::Image,
+@@ -2955,7 +2962,7 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
+     let tint = s.tint;
+     let pp = *p;
+     let swatch_now: AnyElement = match tint {
+-        Some(c) => div().size(px(20.)).rounded(px(4.)).bg(rgb(c)).border_1().border_color(p.border).into_any_element(),
++        Some(c) => div().size(px(20.)).rounded(crate::theme::corner(px(4.))).bg(rgb(c)).border_1().border_color(p.border).into_any_element(),
+         None => div().text_sm().text_color(p.text_secondary).child(t!("Varsayılan")).into_any_element(),
+     };
+     v.push((ag(AppearanceGroup::Theme), expander(
+@@ -2973,7 +2980,7 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
+                     .gap_1()
+                     .items_center()
+                     .p_1()
+-                    .rounded(theme::RADIUS_SM)
++                    .rounded(crate::theme::radius_sm())
+                     .border_1()
+                     .border_color(if selected { pp.accent } else { transparent_black() })
+                     .hover(|s| s.bg(pp.pressed))
+@@ -2981,7 +2988,7 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
+                         div()
+                             .w_full()
+                             .h(px(44.))
+-                            .rounded(theme::RADIUS_SM)
++                            .rounded(crate::theme::radius_sm())
+                             .border_1()
+                             .border_color(pp.border)
+                             .when_some(color, |d, c| d.bg(hsla_alpha(c, 0.55)))
+@@ -4117,7 +4124,7 @@ fn files(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
+                     .py_2()
+                     .gap_2()
+                     .items_center()
+-                    .rounded(theme::RADIUS_SM)
++                    .rounded(crate::theme::radius_sm())
+                     .bg(hsla_alpha(0xFCE100, 0.12))
+                     .child(Icon::new(L::CircleAlert).size(px(14.)).text_color(rgb(0xFCE100)))
+                     // (wrapped: a longer language ran out of the box, issue 283)
+@@ -4237,7 +4244,7 @@ fn actions(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
+                 .w(px(380.))
+                 .h(px(32.))
+                 .px_2()
+-                .rounded(theme::RADIUS_SM)
++                .rounded(crate::theme::radius_sm())
+                 .justify_between()
+                 .items_center()
+                 .text_sm()
+@@ -4258,7 +4265,7 @@ fn actions(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
+                             div()
+                                 .px_2()
+                                 .py_0p5()
+-                                .rounded(px(4.))
++                                .rounded(crate::theme::corner(px(4.)))
+                                 .border_1()
+                                 .border_color(p.border)
+                                 .text_xs()
+@@ -4280,7 +4287,7 @@ fn actions(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
+                                 div()
+                                     .id(("kb-reset", i))
+                                     .px_1()
+-                                    .rounded(theme::RADIUS_SM)
++                                    .rounded(crate::theme::radius_sm())
+                                     .text_xs()
+                                     .text_color(p.text_secondary)
+                                     .hover(|s| s.bg(p.pressed))
+@@ -4334,7 +4341,7 @@ fn tags(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
+                     div()
+                         .id(("tag-color", id as usize))
+                         .size(px(18.))
+-                        .rounded_full()
++                        .rounded(crate::theme::radius_full())
+                         .bg(rgb(color))
+                         .cursor_pointer()
+                         .on_click(move |ev: &ClickEvent, window, cx| {
+@@ -4727,7 +4734,7 @@ fn menu_button(id: &'static str, p: &Palette, label: impl Into<SharedString>, it
+         .flex()
+         .items_center()
+         .gap_2()
+-        .rounded(theme::RADIUS_SM)
++        .rounded(crate::theme::radius_sm())
+         .bg(p.hover)
+         .border_1()
+         .border_color(p.border)
+@@ -6133,7 +6140,7 @@ fn index_exclusions(p: &Palette, s: &Settings) -> AnyElement {
+                     div()
+                         .id(("idx-excl-rm", i))
+                         .p_1()
+-                        .rounded(theme::RADIUS_SM)
++                        .rounded(crate::theme::radius_sm())
+                         .hover(|st| st.bg(p.pressed))
+                         .child(Icon::new(L::X).size(px(14.)).text_color(p.text_secondary))
+                         .on_click(move |_, _, cx| {
+diff --git a/crates/rf-app/src/theme.rs b/crates/rf-app/src/theme.rs
+index 6b473f8..a048ca2 100644
+--- a/crates/rf-app/src/theme.rs
++++ b/crates/rf-app/src/theme.rs
+@@ -4,6 +4,8 @@
+ use gpui_kit::*;
+ use gpui_kit::prelude::FluentBuilder as _;
+ 
++use std::sync::atomic::{AtomicBool, Ordering};
++
+ #[derive(Clone, Copy)]
+ #[allow(dead_code)]
+ pub struct Palette {
+@@ -441,8 +443,8 @@ pub fn selection_pill_joined(p: &Palette, above: bool, below: bool) -> Div {
+         .top(px(top))
+         .bottom(px(bottom))
+         .w(px(3.))
+-        .when(!above, |d| d.rounded_tl(r).rounded_tr(r))
+-        .when(!below, |d| d.rounded_bl(r).rounded_br(r))
++        .when(!above, |d| d.rounded_tl(crate::theme::corner(r)).rounded_tr(crate::theme::corner(r)))
++        .when(!below, |d| d.rounded_bl(crate::theme::corner(r)).rounded_br(crate::theme::corner(r)))
+         .bg(p.accent)
+ }
+ 
+@@ -453,6 +455,43 @@ pub fn pill_insets(above: bool, below: bool) -> (f32, f32) {
+ 
+ pub const RADIUS: Pixels = px(8.);
+ pub const RADIUS_SM: Pixels = px(6.);
++
++/// Settings › Appearance › "Square corners": every corner the app draws is square (`true`), or as it always was (`false`).
++/// Read on every paint (an atomic load, no lock), so the switch shows at once without a restart. The toolkit's own widgets
++/// (inputs, menus, tooltips, sliders) are squared through its `Theme::radius` in `settings::apply_component_theme`, and the
++/// window frames through `rf_win::window::set_square_corners`.
++static SQUARE_CORNERS: AtomicBool = AtomicBool::new(false);
++
++pub fn set_square_corners(on: bool) {
++    SQUARE_CORNERS.store(on, Ordering::Relaxed);
++}
++
++/// Whether the user chose square corners.
++pub fn square_corners() -> bool {
++    SQUARE_CORNERS.load(Ordering::Relaxed)
++}
++
++/// Any corner radius the code asks for by hand, squared off when the user chose square corners. The one place the switch is read,
++/// so no row of the interface is left round in a square UI (and the original look stays pixel for pixel the same with it off).
++pub fn corner(radius: impl Into<Pixels>) -> Pixels {
++    if square_corners() { px(0.) } else { radius.into() }
++}
++
++/// A surface's corner radius ([`RADIUS`]), or 0 with square corners.
++pub fn radius() -> Pixels {
++    corner(RADIUS)
++}
++
++/// The small corner radius ([`RADIUS_SM`]), or 0 with square corners.
++pub fn radius_sm() -> Pixels {
++    corner(RADIUS_SM)
++}
++
++/// A circle or a pill (what `rounded_full` draws): a radius far past half the height, or 0 with square corners.
++pub fn radius_full() -> Pixels {
++    corner(px(9999.))
++}
++
+ pub const ROW_H: Pixels = px(30.);
+ pub const TITLEBAR_H: Pixels = px(40.);
+ 
+diff --git a/crates/rf-win/src/window.rs b/crates/rf-win/src/window.rs
+index dfb4680..22ee611 100644
+--- a/crates/rf-win/src/window.rs
++++ b/crates/rf-win/src/window.rs
+@@ -137,16 +137,43 @@ pub fn set_app_id(id: &str) {
+ /// Windows 11 rounds this window's corners itself, with no border of its own: for an opaque popup, whose corners can't be cleared
+ /// to transparent (an opaque window is what lets GPUI draw ClearType text).
+ pub fn set_rounded_no_border(hwnd: isize) {
+-    use windows::Win32::Graphics::Dwm::{DWMWA_BORDER_COLOR, DWMWA_COLOR_NONE, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND, DwmSetWindowAttribute};
++    use windows::Win32::Graphics::Dwm::{DWMWA_BORDER_COLOR, DWMWA_COLOR_NONE, DWMWCP_ROUND, DwmSetWindowAttribute};
+     let h = HWND(hwnd as *mut _);
+-    let corners = DWMWCP_ROUND;
++    set_corner_preference(hwnd, DWMWCP_ROUND);
+     let border: u32 = DWMWA_COLOR_NONE;
+     unsafe {
+-        let _ = DwmSetWindowAttribute(h, DWMWA_WINDOW_CORNER_PREFERENCE, &corners as *const _ as _, std::mem::size_of_val(&corners) as u32);
+         let _ = DwmSetWindowAttribute(h, DWMWA_BORDER_COLOR, &border as *const _ as _, std::mem::size_of::<u32>() as u32);
+     }
+ }
+ 
++/// Settings › Appearance › "Square corners": the app's windows ask Windows 11 for square corners instead of the round ones their
++/// material would give them. Read whenever a window is created; when the setting changes, [`reapply_corners`] tells the windows
++/// that are already open. Ignored before Windows 11, where windows are square already.
++static SQUARE_CORNERS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++
++pub fn set_square_corners(on: bool) {
++    SQUARE_CORNERS.store(on, std::sync::atomic::Ordering::Relaxed);
++}
++
++fn square_corners() -> bool {
++    SQUARE_CORNERS.load(std::sync::atomic::Ordering::Relaxed)
++}
++
++/// Asks Windows for `rounded` corners — or for square ones while the app wears square corners (see [`set_square_corners`]).
++fn set_corner_preference(hwnd: isize, rounded: windows::Win32::Graphics::Dwm::DWM_WINDOW_CORNER_PREFERENCE) {
++    use windows::Win32::Graphics::Dwm::{DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_DONOTROUND, DwmSetWindowAttribute};
++    let v = if square_corners() { DWMWCP_DONOTROUND } else { rounded };
++    unsafe {
++        let _ = DwmSetWindowAttribute(HWND(hwnd as *mut _), DWMWA_WINDOW_CORNER_PREFERENCE, &v as *const _ as _, std::mem::size_of_val(&v) as u32);
++    }
++}
++
++/// Asks this open window for its corners again after the square-corners setting changed (the system's own while it is off).
++pub fn reapply_corners(hwnd: isize) {
++    use windows::Win32::Graphics::Dwm::DWMWCP_DEFAULT;
++    set_corner_preference(hwnd, DWMWCP_DEFAULT);
++}
++
+ /// The colour of the thin border Windows 11 draws around this window, as a COLORREF (0x00BBGGRR).
+ pub fn set_border_color(hwnd: isize, colorref: u32) {
+     use windows::Win32::Graphics::Dwm::{DWMWA_BORDER_COLOR, DwmSetWindowAttribute};
+@@ -176,31 +203,22 @@ pub fn set_cloaked(hwnd: isize, cloaked: bool) {
+ /// for small corners on the way (right for a popup); a main window with Acrylic got them too and looked squarer than the other
+ /// windows (issue 385). Ignored before Windows 11.
+ pub fn set_system_corners(hwnd: isize) {
+-    use windows::Win32::Graphics::Dwm::{DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_DEFAULT, DwmSetWindowAttribute};
+-    let v = DWMWCP_DEFAULT;
+-    unsafe {
+-        let _ = DwmSetWindowAttribute(HWND(hwnd as *mut _), DWMWA_WINDOW_CORNER_PREFERENCE, &v as *const _ as _, std::mem::size_of_val(&v) as u32);
+-    }
++    use windows::Win32::Graphics::Dwm::DWMWCP_DEFAULT;
++    set_corner_preference(hwnd, DWMWCP_DEFAULT);
+ }
+ 
+ /// Asks the system for small round corners (4 px at 100 %) on a window: what the Acrylic popups get from their material, for a popup
+ /// whose background is the glass engine's instead. The glass takes its own corners from what the system reports, so this is also what
+ /// the glass is cut to. Ignored before Windows 11.
+ pub fn set_small_corners(hwnd: isize) {
+-    use windows::Win32::Graphics::Dwm::{DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUNDSMALL, DwmSetWindowAttribute};
+-    let v = DWMWCP_ROUNDSMALL;
+-    unsafe {
+-        let _ = DwmSetWindowAttribute(HWND(hwnd as *mut _), DWMWA_WINDOW_CORNER_PREFERENCE, &v as *const _ as _, std::mem::size_of_val(&v) as u32);
+-    }
++    use windows::Win32::Graphics::Dwm::DWMWCP_ROUNDSMALL;
++    set_corner_preference(hwnd, DWMWCP_ROUNDSMALL);
+ }
+ 
+ /// Asks the system for its ordinary round corners (8 px at 100 %): for the large panels, which are not menus.
+ pub fn set_round_corners(hwnd: isize) {
+-    use windows::Win32::Graphics::Dwm::{DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND, DwmSetWindowAttribute};
+-    let v = DWMWCP_ROUND;
+-    unsafe {
+-        let _ = DwmSetWindowAttribute(HWND(hwnd as *mut _), DWMWA_WINDOW_CORNER_PREFERENCE, &v as *const _ as _, std::mem::size_of_val(&v) as u32);
+-    }
++    use windows::Win32::Graphics::Dwm::DWMWCP_ROUND;
++    set_corner_preference(hwnd, DWMWCP_ROUND);
+ }
+ 
+ /// Makes `owner` (a window of another process, possibly) the owner of `hwnd`: it stays above
