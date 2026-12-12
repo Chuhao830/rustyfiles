@@ -152,7 +152,7 @@ impl Render for BarPreview {
                 Some(img) => gpui_kit::img(img).size(px(24.)).into_any_element(),
                 None => div()
                     .size(px(24.))
-                    .rounded(px(6.))
+                    .rounded(crate::theme::corner(px(6.)))
                     .bg(p.hover)
                     .flex()
                     .items_center()
@@ -169,7 +169,7 @@ impl Render for BarPreview {
                     .items_center()
                     .justify_center()
                     .gap(px(3.))
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .when(active, |d| d.bg(p.hover))
                     .hover(|s| s.bg(p.hover))
                     .active(|s| s.bg(p.pressed))
@@ -177,7 +177,7 @@ impl Render for BarPreview {
                     .child(icon)
                     // running mark: wide and accent when in front, a dot otherwise; a number
                     // for more than one window
-                    .child(div().h(px(3.)).rounded_full().w(px(if active { 16. } else { 6. })).bg(if active { p.accent } else { p.text_tertiary }))
+                    .child(div().h(px(3.)).rounded(crate::theme::radius_full()).w(px(if active { 16. } else { 6. })).bg(if active { p.accent } else { p.text_tertiary }))
                     .on_click(cx.listener(move |b, _, _, cx| b.click(ix, cx))),
             );
             if g.windows.len() > 1 {

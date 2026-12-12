@@ -345,7 +345,7 @@ impl StartView {
     fn pane_head(&mut self, entry: &Entry, pal: Palette, cx: &mut Context<Self>) -> (SharedString, AnyElement, Option<String>) {
         let secondary = pal.text_secondary().hsla();
         let glyph = |icon: L| {
-            div().size(px(pane::ICON)).rounded(px(14.)).bg(pal.placeholder_fill().hsla()).flex().items_center().justify_center().child(Icon::new(icon).size(px(26.)).text_color(secondary)).into_any_element()
+            div().size(px(pane::ICON)).rounded(crate::theme::corner(px(14.))).bg(pal.placeholder_fill().hsla()).flex().items_center().justify_center().child(Icon::new(icon).size(px(26.)).text_color(secondary)).into_any_element()
         };
         match entry {
             Entry::StartMain => (
@@ -441,7 +441,7 @@ impl StartView {
                     .px(px(10.))
                     .gap(px(10.))
                     .items_center()
-                    .rounded(px(8.))
+                    .rounded(crate::theme::corner(px(8.)))
                     .cursor_pointer()
                     .when(on, |d| d.bg(sel_fill))
                     // (opening is the first thing asked for: its row carries a plate of its own, so the eye finds it)
@@ -472,7 +472,7 @@ impl StartView {
                     .px(px(10.))
                     .gap(px(10.))
                     .items_center()
-                    .rounded(px(8.))
+                    .rounded(crate::theme::corner(px(8.)))
                     .cursor_pointer()
                     .when(on, |d| d.bg(sel_fill))
                     .when(!on, |d| d.hover(move |s| s.bg(hover)))

@@ -1349,7 +1349,7 @@ impl PropsView {
         let used = d.total.saturating_sub(d.free);
         let frac = d.used_fraction().clamp(0.0, 1.0);
         let bytes = |n: u64| crate::preview::size_and_bytes(n);
-        let swatch = |c: Hsla| div().size(px(12.)).rounded(px(3.)).bg(c).flex_shrink_0();
+        let swatch = |c: Hsla| div().size(px(12.)).rounded(crate::theme::corner(px(3.))).bg(c).flex_shrink_0();
         let full = frac > 0.9;
         let used_color = if full { p.danger } else { p.accent };
         let mut out = vec![card(
@@ -1384,11 +1384,11 @@ impl PropsView {
                     .mb_1()
                     .h(px(14.))
                     .w_full()
-                    .rounded(px(7.))
+                    .rounded(crate::theme::corner(px(7.)))
                     .bg(p.hover)
                     .border_1()
                     .border_color(p.border)
-                    .child(div().h_full().rounded(px(7.)).bg(used_color).w(relative(frac)))
+                    .child(div().h_full().rounded(crate::theme::corner(px(7.))).bg(used_color).w(relative(frac)))
                     .into_any_element(),
                 div().text_xs().text_color(p.text_secondary).child(format!("{} {}", t!("Dolu:"), crate::i18n::pct(frac * 100.0))).into_any_element(),
             ],
@@ -1667,7 +1667,7 @@ impl PropsView {
                     .gap_2()
                     .px_2()
                     .py(px(5.))
-                    .rounded(px(4.))
+                    .rounded(crate::theme::corner(px(4.)))
                     .items_center()
                     .text_sm()
                     .cursor_pointer()
@@ -1840,7 +1840,7 @@ impl PropsView {
                 .gap_2()
                 .px_4()
                 .py_3()
-                .rounded(theme::RADIUS)
+                .rounded(crate::theme::radius())
                 .bg(p.card_bg)
                 .border_1()
                 .border_color(p.border)
@@ -1868,7 +1868,7 @@ impl PropsView {
                     .id(("sig", k))
                     .px_1()
                     .py(px(5.))
-                    .rounded(px(4.))
+                    .rounded(crate::theme::corner(px(4.)))
                     .text_sm()
                     .cursor_pointer()
                     .when(on, |d| d.bg(p.hover))
@@ -2118,7 +2118,7 @@ fn value_cell(p: &Palette, group: SharedString, v: String) -> AnyElement {
                     .id(id)
                     .flex_shrink_0()
                     .p(px(3.))
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .cursor_pointer()
                     .text_color(p.text_secondary)
                     .invisible()
@@ -2206,7 +2206,7 @@ fn card(p: &Palette, rows: Vec<AnyElement>) -> AnyElement {
         .w_full()
         .px_4()
         .py_1()
-        .rounded(theme::RADIUS)
+        .rounded(crate::theme::radius())
         .bg(p.card_bg)
         .border_1()
         .border_color(p.border)
@@ -2240,7 +2240,7 @@ fn check_row(
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(px(4.))
+                .rounded(crate::theme::corner(px(4.)))
                 .when_some(fill, |d, c| d.bg(c))
                 .when(fill.is_none(), |d| d.border_1().border_color(p.text_secondary))
                 .children(mark.map(|m| Icon::new(m).size(px(12.)).text_color(p.accent_text))),
@@ -2369,7 +2369,7 @@ impl Render for PropsView {
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .text_sm()
                 .when(primary, |d| d.bg(p.accent).text_color(p.accent_text))
                 .when(!primary, |d| d.bg(p.hover).border_1().border_color(p.border))

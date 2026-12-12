@@ -63,7 +63,7 @@ pub fn corner_dot(tag_color: Hsla, ring: Hsla) -> Div {
         .top(px(-2.))
         .right(px(-2.))
         .size(px(7.))
-        .rounded_full()
+        .rounded(crate::theme::radius_full())
         .bg(tag_color)
         .border_1()
         .border_color(ring)

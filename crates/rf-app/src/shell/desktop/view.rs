@@ -960,7 +960,7 @@ impl DesktopView {
                 .top(px(label_top - 2.0))
                 .w(px(w - self.map.len(tl.text_pad as f32)))
                 .h(px(24.))
-                .rounded(px(4.))
+                .rounded(crate::theme::corner(px(4.)))
                 .bg(p.card_bg)
                 .border_1()
                 .border_color(p.accent)
@@ -989,7 +989,7 @@ impl DesktopView {
                 .left(px(self.map.len(icon_x as f32) + icon_l * 0.03))
                 .top(px(self.map.len(icon_y as f32) + icon_l - side - icon_l * 0.03))
                 .size(px(side))
-                .rounded(px(side * 0.2))
+                .rounded(crate::theme::corner(px(side * 0.2)))
                 .bg(white(0.97))
                 .border_1()
                 .border_color(black(0.35))
@@ -1009,7 +1009,7 @@ impl DesktopView {
             .top(px(y))
             .w(px(w))
             .h(px(h))
-            .rounded(radius)
+            .rounded(crate::theme::corner(radius))
             .border_1()
             .border_color(transparent_black())
             .when(it.dimmed || look != Look::Normal, |d| d.opacity(match look { Look::Ghost => 0.6, Look::Faded => 0.35, Look::Normal => 0.6 }))
@@ -1079,7 +1079,7 @@ impl DesktopView {
                 .w(px(w))
                 .flex()
                 .justify_center()
-                .child(div().px_3().py_1().rounded(px(6.)).bg(black(0.62)).text_xs().text_color(color).child(text))
+                .child(div().px_3().py_1().rounded(crate::theme::corner(px(6.))).bg(black(0.62)).text_xs().text_color(color).child(text))
                 .into_any_element(),
         )
     }
@@ -1195,8 +1195,8 @@ impl Render for DesktopView {
         // user's choice). The radius is in logical px, so it looks the same on every monitor's scale. The bottom pixel row is not
         // this window's (`cover::geometry`); the black under the bottom corners there is `rf_win::desktop::cornerpatch`.
         let wallpaper: Option<AnyElement> = (!live_wallpaper).then(|| match &self.wall {
-            Some(w) => img(w.image.clone()).absolute().left(px(0.)).top(px(0.)).w(px(sw)).h(px(sh)).object_fit(ObjectFit::Fill).rounded(px(radius)).into_any_element(),
-            None => div().absolute().left(px(0.)).top(px(0.)).w(px(sw)).h(px(sh)).bg(rgb_of(bg)).rounded(px(radius)).into_any_element(),
+            Some(w) => img(w.image.clone()).absolute().left(px(0.)).top(px(0.)).w(px(sw)).h(px(sh)).object_fit(ObjectFit::Fill).rounded(crate::theme::corner(px(radius))).into_any_element(),
+            None => div().absolute().left(px(0.)).top(px(0.)).w(px(sw)).h(px(sh)).bg(rgb_of(bg)).rounded(crate::theme::corner(px(radius))).into_any_element(),
         });
         // (what shows behind a rounded corner: black, as a screen's own corner would be)
         let behind = (!live_wallpaper && radius > 0.0).then(|| div().absolute().left(px(0.)).top(px(0.)).w(px(sw)).h(px(sh)).bg(gpui_kit::black()));
@@ -1236,7 +1236,7 @@ impl Render for DesktopView {
                 let (cell_c, _, _) = g.snap(cell.left + delta.0, cell.top + delta.1, align).unwrap_or((Cell::new(0, 0), 0, 0));
                 let target = if align { g.cell_rect(cell_c) } else { Rect::from_size(cell.left + delta.0, cell.top + delta.1, g.metrics.pitch_x, g.metrics.pitch_y) };
                 let (x, y, w, h) = self.map.rect(target);
-                outline = Some(div().absolute().left(px(x)).top(px(y)).w(px(w)).h(px(h)).rounded(px(6.)).border_1().border_color(Hsla { a: 0.8, ..frame.p.accent }).bg(Hsla { a: 0.10, ..frame.p.accent }).into_any_element());
+                outline = Some(div().absolute().left(px(x)).top(px(y)).w(px(w)).h(px(h)).rounded(crate::theme::corner(px(6.))).border_1().border_color(Hsla { a: 0.8, ..frame.p.accent }).bg(Hsla { a: 0.10, ..frame.p.accent }).into_any_element());
             }
         }
 

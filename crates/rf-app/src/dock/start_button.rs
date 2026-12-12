@@ -503,7 +503,7 @@ pub fn logo(frames: [Frame; DIAGONALS], k: f32, scale_factor: f32, light: f32, s
                 .left(logical(p.x as f32))
                 .top(logical(p.y as f32))
                 .size(logical(p.side as f32))
-                .rounded(radius)
+                .rounded(crate::theme::corner(radius))
                 .bg(linear_gradient(135., linear_color_stop(rgb(from), STOP_START), linear_color_stop(rgb(to), STOP_END))),
         );
     }

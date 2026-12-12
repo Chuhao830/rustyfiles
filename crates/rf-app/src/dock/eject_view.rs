@@ -287,7 +287,7 @@ impl Render for EjectView {
                 .px(px(12.))
                 .flex()
                 .items_center()
-                .rounded(px(8.))
+                .rounded(crate::theme::corner(px(8.)))
                 .bg(field)
                 .when(busy.is_none(), |d| d.cursor_pointer().hover(move |s| s.bg(hover)).active(move |s| s.bg(pressed)))
                 .when(busy.is_some(), |d| d.opacity(0.5))

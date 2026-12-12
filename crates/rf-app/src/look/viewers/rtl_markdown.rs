@@ -507,7 +507,7 @@ fn render_block(block: &Block, colors: Colors, up: Pixels, inside: Option<bool>,
                 .bg(surface)
                 .border_1()
                 .border_color(border)
-                .rounded(px(6.))
+                .rounded(crate::theme::corner(px(6.)))
                 .overflow_hidden()
                 .children(rows.iter().enumerate().map(|(r, row)| {
                     div()
@@ -550,7 +550,7 @@ fn render_block(block: &Block, colors: Colors, up: Pixels, inside: Option<bool>,
                 .bg(tokens.accent)
                 .border_1()
                 .border_color(tokens.border)
-                .rounded(px(6.))
+                .rounded(crate::theme::corner(px(6.)))
                 .font_family(type_.mono.clone())
                 .text_size(type_.mono_md.size)
                 .line_height(relative(1.6))
@@ -1056,7 +1056,7 @@ impl Element for RtlText {
                 .collect();
             for (_, x) in marked.iter().filter(|(m, _)| m.code) {
                 let b = Bounds::new(point(left + px(x.start) - px(2.), origin.y + lh * 0.08), size(px(x.end - x.start) + px(4.), lh * 0.84));
-                window.paint_quad(fill(b, self.colors.code_bg).corner_radii(px(3.)));
+                window.paint_quad(fill(b, self.colors.code_bg).corner_radii(crate::theme::corner(px(3.))));
             }
             let align = if laid.right { TextAlign::Right } else { TextAlign::Left };
             let _ = row.line.paint(origin, lh, align, Some(bounds.size.width), window, cx);

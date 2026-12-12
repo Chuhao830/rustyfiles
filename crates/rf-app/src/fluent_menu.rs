@@ -812,7 +812,7 @@ impl Render for LevelView {
         }
         // Solid menus take their colors from the theme.
         let surface = if self.opaque {
-            div().size_full().rounded(theme::RADIUS).bg(p.card_bg).border_1().border_color(p.border).shadow_lg()
+            div().size_full().rounded(crate::theme::radius()).bg(p.card_bg).border_1().border_color(p.border).shadow_lg()
         } else {
             let fill = self.glass.as_ref().map(|g| glass_watch::panel_fill(p.dark, g.fallback())).or_else(|| theme::popup_fill(&p));
             div().size_full().when_some(fill, |d, f| d.bg(f))
@@ -1264,7 +1264,7 @@ impl MenuView {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .rounded(px(4.))
+                    .rounded(crate::theme::corner(px(4.)))
                     .tooltip(move |w, cx| menu_tooltip(tip.clone(), w, cx))
                     .text_color(if q.enabled { p.text } else { p.text_tertiary })
                     .when(q.enabled, |d| {
@@ -1377,7 +1377,7 @@ impl MenuView {
                     .h(px(m.row_h))
                     .flex_shrink_0()
                     // (the liquid highlight is the capsule behind the rows, not a fill of the row)
-                    .when(!self.liquid, |d| d.rounded(px(4.)).when(highlighted && enabled, |d| d.bg(p.hover)).when(enabled, |d| d.active(|s| s.bg(p.pressed))))
+                    .when(!self.liquid, |d| d.rounded(crate::theme::corner(px(4.))).when(highlighted && enabled, |d| d.bg(p.hover)).when(enabled, |d| d.active(|s| s.bg(p.pressed))))
                     .on_hover(cx.listener(move |m, on: &bool, _, cx| {
                         if *on {
                             m.hover_row(level, ix, false, cx)
@@ -1398,7 +1398,7 @@ impl MenuView {
                         .px_2()
                         .map(|d| if crate::settings::compact_menus() { d.gap_2() } else { d.gap_3() })
                         .items_center()
-                        .rounded(px(if self.liquid { m.hl_h / 2.0 } else { 4.0 }))
+                        .rounded(crate::theme::corner(px(if self.liquid { m.hl_h / 2.0 } else { 4.0 })))
                         .hover(|d| d.bg(p.hover))
                         .active(|d| d.bg(p.pressed))
                         .map(|d| if crate::settings::compact_menus() { d.text_size(px(12.)) } else { d.text_sm() })
@@ -1437,7 +1437,7 @@ impl MenuView {
                 .id(("mr", level * 1000 + ix))
                 .h(px(m.row_h))
                 .flex_shrink_0()
-                .when(!self.liquid, |d| d.rounded(px(4.)).when(highlighted, |d| d.bg(p.hover)))
+                .when(!self.liquid, |d| d.rounded(crate::theme::corner(px(4.))).when(highlighted, |d| d.bg(p.hover)))
                 .on_hover(cx.listener(move |m, on: &bool, _, cx| {
                     if *on {
                         m.hover_row(level, ix, true, cx)
@@ -1553,7 +1553,7 @@ fn side_button(level: usize, ix: usize, s: &Side, p: &Palette, cx: &mut Context<
         .id(("menu-side", id))
         .relative()
         .size(px(22.))
-        .rounded(px(6.))
+        .rounded(crate::theme::corner(px(6.)))
         .flex()
         .items_center()
         .justify_center()
@@ -1603,7 +1603,7 @@ fn row_content(
                 None => div().into_any_element(),
             }
         }
-        MenuIcon::Dot(c) => div().size(px(10.)).rounded_full().bg(c).into_any_element(),
+        MenuIcon::Dot(c) => div().size(px(10.)).rounded(crate::theme::radius_full()).bg(c).into_any_element(),
     };
     // Compact menus: Windows' 12 px text, the label 36 px from the edge. A row's side button stands at its end, before the shortcut,
     // instead of in the leading column, which is then there only for the ticks of a level that has them.
@@ -1786,7 +1786,7 @@ impl Render for MenuView {
                     .left(px(x))
                     .top(px(y))
                     .w(px(self.width()))
-                    .rounded(theme::RADIUS)
+                    .rounded(crate::theme::radius())
                     .bg(p.card_bg)
                     .border_1()
                     .border_color(p.border)

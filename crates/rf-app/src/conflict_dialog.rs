@@ -207,7 +207,7 @@ fn side(p: &Palette, title: &str, size: u64, is_dir: bool, time: Option<SystemTi
         .text_color(p.text_secondary)
         .child(div().w(px(56.)).flex_shrink_0().child(title.to_string()))
         .child(div().min_w_0().overflow_hidden().text_ellipsis().whitespace_nowrap().child(facts(size, is_dir, time)))
-        .when(newer, |d| d.child(div().flex_shrink_0().px_1().rounded(px(3.)).bg(p.hover).text_color(p.accent).child(t!("daha yeni"))))
+        .when(newer, |d| d.child(div().flex_shrink_0().px_1().rounded(crate::theme::corner(px(3.))).bg(p.hover).text_color(p.accent).child(t!("daha yeni"))))
 }
 
 fn newer_flags(c: &Conflict) -> (bool, bool) {
@@ -247,14 +247,14 @@ impl ConflictView {
                     .py_2p5()
                     .gap_3()
                     .items_center()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .border_1()
                     .border_color(if on { p.border } else { gpui_kit::transparent_black() })
                     .when(on, |d| d.bg(p.hover))
                     .hover(|s| s.bg(p.hover))
                     .active(|s| s.bg(p.pressed))
                     .cursor_pointer()
-                    .child(div().w(px(3.)).h(px(28.)).rounded_full().when(on, |d| d.bg(p.accent)))
+                    .child(div().w(px(3.)).h(px(28.)).rounded(crate::theme::radius_full()).when(on, |d| d.bg(p.accent)))
                     .child(Icon::new(*icon).size(px(20.)).text_color(if on { p.accent } else { p.text_secondary }))
                     .child(
                         v_flex()
@@ -292,7 +292,7 @@ impl ConflictView {
                     .py_2()
                     .gap_3()
                     .items_center()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .bg(p.content_bg)
                     .child(Icon::new(if c.src_dir { L::Folder } else { L::File }).size(px(18.)).text_color(p.text_secondary))
                     .child(
@@ -337,7 +337,7 @@ fn button(p: &Palette, id: &'static str, text: &'static str, primary: bool) -> S
         .flex()
         .items_center()
         .justify_center()
-        .rounded(theme::RADIUS_SM)
+        .rounded(crate::theme::radius_sm())
         .text_sm()
         .cursor_pointer()
         .bg(if primary { p.accent } else { p.hover })
@@ -369,7 +369,7 @@ impl Render for ConflictView {
                 .py_2()
                 .gap_3()
                 .items_center()
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .bg(p.content_bg)
                 .child(Icon::new(if c.src_dir { L::Folder } else { L::File }).size(px(22.)).text_color(p.text_secondary))
                 .child(
@@ -434,7 +434,7 @@ impl Render for ConflictView {
                 v_flex()
                     .w(px(if self.each { 640. } else { 480. }))
                     .max_h(relative(0.85))
-                    .rounded(theme::RADIUS)
+                    .rounded(crate::theme::radius())
                     .bg(p.card_bg)
                     .border_1()
                     .border_color(p.border)

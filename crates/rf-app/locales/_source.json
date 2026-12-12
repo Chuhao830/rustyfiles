@@ -18918,5 +18918,17 @@
   "key": "invalid SFTP address",
   "tr": "invalid SFTP address",
   "en": "invalid SFTP address"
+ },
+ {
+  "id": "4440417b",
+  "key": "Köşeler dik (kare)",
+  "tr": "Köşeler dik (kare)",
+  "en": "Square corners"
+ },
+ {
+  "id": "ab5e2dab",
+  "key": "Arayüzün bütün köşeleri düz olur: kartlar, düğmeler, menüler, kutular ve pencere çerçeveleri. Kapalıyken köşeler özgün hâlinde, yuvarlak kalır.",
+  "tr": "Arayüzün bütün köşeleri düz olur: kartlar, düğmeler, menüler, kutular ve pencere çerçeveleri. Kapalıyken köşeler özgün hâlinde, yuvarlak kalır.",
+  "en": "Every corner of the interface is square: cards, buttons, menus, boxes and the window frames. Off, the corners stay as they always were, round."
  }
 ]

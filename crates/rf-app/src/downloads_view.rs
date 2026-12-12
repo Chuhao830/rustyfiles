@@ -124,7 +124,7 @@ pub fn live_of(v: &Value) -> Live {
 /// The bar of a magnet still looking for its peers: a stripe that goes along it (still, with animations off), in place of an empty
 /// "0 %" (the user, 2026-12-08: a magnet stood at "%0, 0 bayt" with no sign that anything was going on).
 pub fn searching_bar(id: impl Into<ElementId>, p: &Palette) -> AnyElement {
-    let stripe = div().absolute().top_0().h_full().w(relative(0.3)).rounded_full().bg(ember().opacity(0.7));
+    let stripe = div().absolute().top_0().h_full().w(relative(0.3)).rounded(crate::theme::radius_full()).bg(ember().opacity(0.7));
     let stripe = if crate::settings::animations() {
         stripe
             .with_animation(id, Animation::new(Duration::from_millis(1400)).repeat().with_easing(ease_in_out), |el, t| el.left(relative(t * 1.3 - 0.3)))
@@ -132,7 +132,7 @@ pub fn searching_bar(id: impl Into<ElementId>, p: &Palette) -> AnyElement {
     } else {
         stripe.left(relative(0.35)).into_any_element()
     };
-    div().relative().h(px(6.)).w_full().rounded_full().overflow_hidden().bg(p.divider).child(stripe).into_any_element()
+    div().relative().h(px(6.)).w_full().rounded(crate::theme::radius_full()).overflow_hidden().bg(p.divider).child(stripe).into_any_element()
 }
 
 /// One look at the add-on: its downloads (torrents with their piece maps), or `None` when it is not running.
@@ -265,7 +265,7 @@ impl DownloadsView {
             row = row.child(if s == 0 {
                 div().flex_1()
             } else {
-                div().flex_1().h(relative(f.max(0.03))).rounded_t(px(1.5)).bg(ember().opacity(if newest { 0.95 } else { 0.22 + 0.38 * (i as f32 / n as f32) }))
+                div().flex_1().h(relative(f.max(0.03))).rounded_t(crate::theme::corner(px(1.5))).bg(ember().opacity(if newest { 0.95 } else { 0.22 + 0.38 * (i as f32 / n as f32) }))
             });
         }
         div().relative().h(px(36.)).w_full().child(div().absolute().bottom_0().left_0().right_0().h(px(1.)).bg(p.divider)).child(row)
@@ -281,7 +281,7 @@ fn icon_button(id: impl Into<ElementId>, icon: L, tip: &'static str, p: &Palette
         .flex()
         .items_center()
         .justify_center()
-        .rounded(theme::RADIUS_SM)
+        .rounded(crate::theme::radius_sm())
         .cursor_pointer()
         .hover(move |s| s.bg(hover))
         .tooltip(move |w, cx| gpui_kit::component::tooltip::Tooltip::new(tip).build(w, cx))
@@ -294,7 +294,7 @@ pub fn segment_bar(segs: &[(u64, u64, u64, bool)], total: u64, done: u64, p: &Pa
     if segs.is_empty() || total == 0 {
         // (no size known: one bar of what came, or nothing yet)
         let f = if total > 0 { done as f32 / total as f32 } else { 0.0 };
-        return div().h(px(6.)).w_full().rounded_full().bg(track).child(div().h_full().w(relative(f.clamp(0.0, 1.0))).rounded_full().bg(ember())).into_any_element();
+        return div().h(px(6.)).w_full().rounded(crate::theme::radius_full()).bg(track).child(div().h_full().w(relative(f.clamp(0.0, 1.0))).rounded(crate::theme::radius_full()).bg(ember())).into_any_element();
     }
     let span_all: u64 = segs.iter().map(|s| s.1.saturating_sub(s.0)).sum::<u64>().max(1);
     let mut row = h_flex().h(px(6.)).w_full();
@@ -307,10 +307,10 @@ pub fn segment_bar(segs: &[(u64, u64, u64, bool)], total: u64, done: u64, p: &Pa
             .h_full()
             .w(relative(f))
             .justify_end()
-            .rounded_full()
+            .rounded(crate::theme::radius_full())
             .bg(ember())
-            .when(active && f < 1.0, |d| d.child(div().h_full().w(px(3.)).rounded_full().bg(ember_hot())));
-        row = row.child(div().h_full().w(relative(share)).when(i < last, |d| d.pr(px(2.))).child(div().size_full().rounded_full().bg(track).child(fill)));
+            .when(active && f < 1.0, |d| d.child(div().h_full().w(px(3.)).rounded(crate::theme::radius_full()).bg(ember_hot())));
+        row = row.child(div().h_full().w(relative(share)).when(i < last, |d| d.pr(px(2.))).child(div().size_full().rounded(crate::theme::radius_full()).bg(track).child(fill)));
     }
     row.into_any_element()
 }
@@ -322,7 +322,7 @@ pub fn map_bar(map: &str, total: u64, done: u64, p: &Palette) -> AnyElement {
     }
     let cells: Vec<f32> = map.bytes().map(|b| f32::from(b.saturating_sub(b'0').min(9)) / 9.0).collect();
     let n = cells.len().min(MAP_CELLS).max(1);
-    let mut row = h_flex().h(px(6.)).w_full().rounded_full().overflow_hidden().bg(p.divider);
+    let mut row = h_flex().h(px(6.)).w_full().rounded(crate::theme::radius_full()).overflow_hidden().bg(p.divider);
     for f in cells.into_iter().take(n) {
         row = row.child(div().h_full().w(relative(1.0 / n as f32)).when(f > 0.0, |d| d.bg(ember().opacity(0.2 + 0.8 * f))));
     }
@@ -404,7 +404,7 @@ impl Render for DownloadsView {
                 .id("dl-clear")
                 .px_2()
                 .py_1()
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .text_xs()
                 .text_color(p.text_secondary)
                 .cursor_pointer()
@@ -446,7 +446,7 @@ impl DownloadsView {
                 h_flex()
                     .gap_3()
                     .items_center()
-                    .child(div().size(px(28.)).flex().items_center().justify_center().rounded(px(7.)).bg(ember().opacity(0.14)).child(Icon::new(L::ArrowDownToLine).size(px(16.)).text_color(ember())))
+                    .child(div().size(px(28.)).flex().items_center().justify_center().rounded(crate::theme::corner(px(7.))).bg(ember().opacity(0.14)).child(Icon::new(L::ArrowDownToLine).size(px(16.)).text_color(ember())))
                     .child(div().text_xl().font_weight(FontWeight::SEMIBOLD).child("HyperDownload"))
                     .child(div().flex_1())
                     .when(total > 0, |d| d.child(div().text_lg().font_weight(FontWeight::SEMIBOLD).text_color(ember()).child(crate::transfer_view::speed_text(total as f64))))
@@ -535,9 +535,9 @@ fn live_row(d: &Live, p: &Palette, me: WeakEntity<DownloadsView>) -> AnyElement 
         .py_2()
         .gap_3()
         .items_center()
-        .rounded(theme::RADIUS_SM)
+        .rounded(crate::theme::radius_sm())
         .hover(|s| s.bg(p.hover))
-        .child(div().size(px(32.)).flex_shrink_0().flex().items_center().justify_center().rounded(px(8.)).bg(p.card_bg).child(Icon::new(if d.torrent { L::Magnet } else { L::FileDown }).size(px(16.)).text_color(p.text_secondary)))
+        .child(div().size(px(32.)).flex_shrink_0().flex().items_center().justify_center().rounded(crate::theme::corner(px(8.))).bg(p.card_bg).child(Icon::new(if d.torrent { L::Magnet } else { L::FileDown }).size(px(16.)).text_color(p.text_secondary)))
         .child(
             v_flex()
                 .flex_1()
@@ -599,14 +599,14 @@ fn done_row(i: usize, e: &Entry, there: bool, p: &Palette) -> AnyElement {
         .py_1p5()
         .gap_3()
         .items_center()
-        .rounded(theme::RADIUS_SM)
+        .rounded(crate::theme::radius_sm())
         .hover(|s| s.bg(p.hover))
         .when(there, |d| d.cursor_pointer().on_click(move |ev, _, cx| {
             if ev.click_count() >= 2 {
                 crate::folder_view::open_in_background(open.clone(), cx);
             }
         }))
-        .child(div().size(px(32.)).flex_shrink_0().flex().items_center().justify_center().rounded(px(8.)).bg(p.card_bg).child(Icon::new(if e.torrent { L::FolderDown } else { L::FileCheck }).size(px(16.)).text_color(if there { ember() } else { p.text_tertiary })))
+        .child(div().size(px(32.)).flex_shrink_0().flex().items_center().justify_center().rounded(crate::theme::corner(px(8.))).bg(p.card_bg).child(Icon::new(if e.torrent { L::FolderDown } else { L::FileCheck }).size(px(16.)).text_color(if there { ember() } else { p.text_tertiary })))
         // where it came from is the name's tooltip, not the row's: the row stays hovered over its buttons, and its tooltip came up
         // there before theirs (hyperdownload issue 8)
         .child(

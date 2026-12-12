@@ -252,10 +252,10 @@ impl Render for HashPanel {
                             div()
                                 .flex_1()
                                 .h(px(6.))
-                                .rounded_full()
+                                .rounded(crate::theme::radius_full())
                                 .bg(p.hover)
                                 .overflow_hidden()
-                                .child(div().h_full().w(relative(frac)).rounded_full().bg(p.accent)),
+                                .child(div().h_full().w(relative(frac)).rounded(crate::theme::radius_full()).bg(p.accent)),
                         )
                         .child(div().w(px(36.)).text_xs().text_color(p.text_secondary).child(crate::i18n::pct(frac * 100.)))
                         .child(
@@ -263,7 +263,7 @@ impl Render for HashPanel {
                                 .id("hp-cancel")
                                 .px_2()
                                 .py_0p5()
-                                .rounded(theme::RADIUS_SM)
+                                .rounded(crate::theme::radius_sm())
                                 .text_xs()
                                 .bg(p.hover)
                                 .cursor_pointer()
@@ -316,7 +316,7 @@ impl Render for HashPanel {
                 v_flex()
                     .gap_1()
                     .p_2()
-                    .rounded(theme::RADIUS)
+                    .rounded(crate::theme::radius())
                     .bg(p.hover)
                     .child(
                         h_flex()
@@ -330,7 +330,7 @@ impl Render for HashPanel {
                                     .flex()
                                     .items_center()
                                     .justify_center()
-                                    .rounded(theme::RADIUS_SM)
+                                    .rounded(crate::theme::radius_sm())
                                     .when(value.is_some(), |d| d.cursor_pointer().hover(|s| s.bg(p.pressed)))
                                     .when(value.is_none(), |d| d.opacity(0.4))
                                     .child(if copied {

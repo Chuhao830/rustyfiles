@@ -137,14 +137,41 @@ pub fn set_app_id(id: &str) {
 /// Windows 11 rounds this window's corners itself, with no border of its own: for an opaque popup, whose corners can't be cleared
 /// to transparent (an opaque window is what lets GPUI draw ClearType text).
 pub fn set_rounded_no_border(hwnd: isize) {
-    use windows::Win32::Graphics::Dwm::{DWMWA_BORDER_COLOR, DWMWA_COLOR_NONE, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND, DwmSetWindowAttribute};
+    use windows::Win32::Graphics::Dwm::{DWMWA_BORDER_COLOR, DWMWA_COLOR_NONE, DWMWCP_ROUND, DwmSetWindowAttribute};
     let h = HWND(hwnd as *mut _);
-    let corners = DWMWCP_ROUND;
+    set_corner_preference(hwnd, DWMWCP_ROUND);
     let border: u32 = DWMWA_COLOR_NONE;
     unsafe {
-        let _ = DwmSetWindowAttribute(h, DWMWA_WINDOW_CORNER_PREFERENCE, &corners as *const _ as _, std::mem::size_of_val(&corners) as u32);
         let _ = DwmSetWindowAttribute(h, DWMWA_BORDER_COLOR, &border as *const _ as _, std::mem::size_of::<u32>() as u32);
     }
+}
+
+/// Settings › Appearance › "Square corners": the app's windows ask Windows 11 for square corners instead of the round ones their
+/// material would give them. Read whenever a window is created; when the setting changes, [`reapply_corners`] tells the windows
+/// that are already open. Ignored before Windows 11, where windows are square already.
+static SQUARE_CORNERS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn set_square_corners(on: bool) {
+    SQUARE_CORNERS.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn square_corners() -> bool {
+    SQUARE_CORNERS.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// Asks Windows for `rounded` corners — or for square ones while the app wears square corners (see [`set_square_corners`]).
+fn set_corner_preference(hwnd: isize, rounded: windows::Win32::Graphics::Dwm::DWM_WINDOW_CORNER_PREFERENCE) {
+    use windows::Win32::Graphics::Dwm::{DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_DONOTROUND, DwmSetWindowAttribute};
+    let v = if square_corners() { DWMWCP_DONOTROUND } else { rounded };
+    unsafe {
+        let _ = DwmSetWindowAttribute(HWND(hwnd as *mut _), DWMWA_WINDOW_CORNER_PREFERENCE, &v as *const _ as _, std::mem::size_of_val(&v) as u32);
+    }
+}
+
+/// Asks this open window for its corners again after the square-corners setting changed (the system's own while it is off).
+pub fn reapply_corners(hwnd: isize) {
+    use windows::Win32::Graphics::Dwm::DWMWCP_DEFAULT;
+    set_corner_preference(hwnd, DWMWCP_DEFAULT);
 }
 
 /// The colour of the thin border Windows 11 draws around this window, as a COLORREF (0x00BBGGRR).
@@ -176,31 +203,22 @@ pub fn set_cloaked(hwnd: isize, cloaked: bool) {
 /// for small corners on the way (right for a popup); a main window with Acrylic got them too and looked squarer than the other
 /// windows (issue 385). Ignored before Windows 11.
 pub fn set_system_corners(hwnd: isize) {
-    use windows::Win32::Graphics::Dwm::{DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_DEFAULT, DwmSetWindowAttribute};
-    let v = DWMWCP_DEFAULT;
-    unsafe {
-        let _ = DwmSetWindowAttribute(HWND(hwnd as *mut _), DWMWA_WINDOW_CORNER_PREFERENCE, &v as *const _ as _, std::mem::size_of_val(&v) as u32);
-    }
+    use windows::Win32::Graphics::Dwm::DWMWCP_DEFAULT;
+    set_corner_preference(hwnd, DWMWCP_DEFAULT);
 }
 
 /// Asks the system for small round corners (4 px at 100 %) on a window: what the Acrylic popups get from their material, for a popup
 /// whose background is the glass engine's instead. The glass takes its own corners from what the system reports, so this is also what
 /// the glass is cut to. Ignored before Windows 11.
 pub fn set_small_corners(hwnd: isize) {
-    use windows::Win32::Graphics::Dwm::{DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUNDSMALL, DwmSetWindowAttribute};
-    let v = DWMWCP_ROUNDSMALL;
-    unsafe {
-        let _ = DwmSetWindowAttribute(HWND(hwnd as *mut _), DWMWA_WINDOW_CORNER_PREFERENCE, &v as *const _ as _, std::mem::size_of_val(&v) as u32);
-    }
+    use windows::Win32::Graphics::Dwm::DWMWCP_ROUNDSMALL;
+    set_corner_preference(hwnd, DWMWCP_ROUNDSMALL);
 }
 
 /// Asks the system for its ordinary round corners (8 px at 100 %): for the large panels, which are not menus.
 pub fn set_round_corners(hwnd: isize) {
-    use windows::Win32::Graphics::Dwm::{DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND, DwmSetWindowAttribute};
-    let v = DWMWCP_ROUND;
-    unsafe {
-        let _ = DwmSetWindowAttribute(HWND(hwnd as *mut _), DWMWA_WINDOW_CORNER_PREFERENCE, &v as *const _ as _, std::mem::size_of_val(&v) as u32);
-    }
+    use windows::Win32::Graphics::Dwm::DWMWCP_ROUND;
+    set_corner_preference(hwnd, DWMWCP_ROUND);
 }
 
 /// Makes `owner` (a window of another process, possibly) the owner of `hwnd`: it stays above

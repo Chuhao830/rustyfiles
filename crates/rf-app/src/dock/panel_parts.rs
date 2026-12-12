@@ -45,7 +45,7 @@ pub fn round_button(id: impl Into<ElementId>, icon: L, size: f32, look: &Look, f
         .flex()
         .items_center()
         .justify_center()
-        .rounded_full()
+        .rounded(crate::theme::radius_full())
         .border_2()
         .border_color(transparent_black())
         .when(enabled, |d| {

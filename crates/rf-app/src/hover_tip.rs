@@ -600,7 +600,7 @@ impl Render for HoverTipView {
             .flex()
             .flex_col()
             .items_start()
-            .rounded(theme::RADIUS)
+            .rounded(crate::theme::radius())
             .bg(p.card_bg)
             .border_1()
             .border_color(p.border)
