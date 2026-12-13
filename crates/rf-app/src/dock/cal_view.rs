@@ -319,7 +319,7 @@ impl CalView {
             .px(px(8.))
             .flex()
             .items_center()
-            .rounded(px(8.))
+            .rounded(crate::theme::corner(px(8.)))
             .border_2()
             .border_color(transparent_black())
             .cursor_pointer()
@@ -403,7 +403,7 @@ impl CalView {
                                 .flex()
                                 .items_center()
                                 .justify_center()
-                                .rounded_full()
+                                .rounded(crate::theme::radius_full())
                                 .border_2()
                                 .border_color(if chosen { ring } else { transparent_black() })
                                 .text_size(px(13.))
@@ -414,7 +414,7 @@ impl CalView {
                                 .relative()
                                 .child(date.day.to_string())
                                 .when(marked.contains(&date), |d| {
-                                    d.child(div().absolute().bottom(px(3.)).size(px(4.)).rounded_full().bg(if cell.today { look.on_accent } else { look.accent }))
+                                    d.child(div().absolute().bottom(px(3.)).size(px(4.)).rounded(crate::theme::radius_full()).bg(if cell.today { look.on_accent } else { look.accent }))
                                 }),
                         )
                         .on_hover(cx.listener(move |this, on: &bool, _, cx| {
@@ -477,7 +477,7 @@ impl CalView {
             .px(px(10.))
             .gap(px(8.))
             .items_center()
-            .rounded(px(10.))
+            .rounded(crate::theme::corner(px(10.)))
             .border_2()
             .border_color(transparent_black())
             .bg(look.pal.field_fill().hsla())

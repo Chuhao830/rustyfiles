@@ -469,7 +469,7 @@ impl DialogView {
             .flex()
             .items_center()
             .justify_center()
-            .rounded(theme::RADIUS_SM)
+            .rounded(crate::theme::radius_sm())
             .border_1()
             .border_color(p.border)
             .bg(p.hover)
@@ -534,14 +534,14 @@ impl DialogView {
 impl DialogView {
     /// The check boxes, in a list that scrolls past ten rows.
     fn check_list(&self, p: &Palette, cx: &mut Context<Self>) -> AnyElement {
-        let mut list = v_flex().id("dlg-checks").max_h(px(300.)).overflow_y_scroll().rounded(theme::RADIUS_SM).border_1().border_color(p.border).bg(p.content_bg);
+        let mut list = v_flex().id("dlg-checks").max_h(px(300.)).overflow_y_scroll().rounded(crate::theme::radius_sm()).border_1().border_color(p.border).bg(p.content_bg);
         for (i, c) in self.checks.iter().enumerate() {
             let on = c.on.get();
             let cell = c.on.clone();
             let mark = div()
                 .size(px(16.))
                 .flex_shrink_0()
-                .rounded(px(4.))
+                .rounded(crate::theme::corner(px(4.)))
                 .border_1()
                 .border_color(if on { p.accent } else { p.border })
                 .when(on, |d| d.bg(p.accent).flex().items_center().justify_center().child(gpui_kit::component::Icon::new(gpui_kit::assets::IconName::Check).size(px(12.)).text_color(p.accent_text)));
@@ -598,7 +598,7 @@ impl Render for DialogView {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .text_sm()
                     .bg(bg)
                     .text_color(fg)
@@ -611,7 +611,7 @@ impl Render for DialogView {
         }
         let mut choice_rows = Vec::new();
         for (ci, c) in self.choices.iter().enumerate() {
-            let mut seg = h_flex().p(px(2.)).gap(px(2.)).rounded(theme::RADIUS_SM).bg(p.content_bg).border_1().border_color(p.border);
+            let mut seg = h_flex().p(px(2.)).gap(px(2.)).rounded(crate::theme::radius_sm()).bg(p.content_bg).border_1().border_color(p.border);
             let cur = c.selected.get();
             for (oi, o) in c.options.iter().enumerate() {
                 let on = oi == cur;
@@ -624,7 +624,7 @@ impl Render for DialogView {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .rounded(px(4.))
+                        .rounded(crate::theme::corner(px(4.)))
                         .text_sm()
                         .when(on, |d| d.bg(p.card_bg).shadow_sm().font_weight(FontWeight::MEDIUM))
                         .when(!on, |d| d.text_color(p.text_secondary).hover(|s| s.bg(p.hover)))
@@ -689,7 +689,7 @@ impl Render for DialogView {
                 v_flex()
                     .relative()
                     .w(px(if self.rich.is_some() { RICH_W } else { PLAIN_W }))
-                    .when(!windowed, |d| d.rounded(theme::RADIUS).bg(p.card_bg).border_1().border_color(p.border).shadow_lg())
+                    .when(!windowed, |d| d.rounded(crate::theme::radius()).bg(p.card_bg).border_1().border_color(p.border).shadow_lg())
                     // a window of its own: the glass is its surface, with the popups' wash over it, and it is as tall as this card
                     .when(windowed, |d| {
                         let fill = self.glass.as_ref().map(|g| crate::glass_watch::panel_fill(p.dark, g.fallback())).unwrap_or(p.card_bg);
@@ -726,7 +726,7 @@ impl Render for DialogView {
                                     .px_2()
                                     .flex()
                                     .items_center()
-                                    .rounded(theme::RADIUS_SM)
+                                    .rounded(crate::theme::radius_sm())
                                     .bg(p.content_bg)
                                     .border_1()
                                     .border_color(if self.error.is_some() { p.danger } else { p.accent })
@@ -776,7 +776,7 @@ fn rich_body(title: &SharedString, message: Option<SharedString>, r: &Rich, p: &
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(px(16.))
+                .rounded(crate::theme::corner(px(16.)))
                 .bg(Hsla { a: 0.14, ..LOCK_AMBER })
                 .child(Icon::new(r.symbol).size(px(34.)).text_color(LOCK_AMBER)),
         )
@@ -792,7 +792,7 @@ fn rich_body(title: &SharedString, message: Option<SharedString>, r: &Rich, p: &
                         .items_center()
                         .px_3()
                         .py_2()
-                        .rounded(theme::RADIUS_SM)
+                        .rounded(crate::theme::radius_sm())
                         .bg(p.hover)
                         .child(Icon::new(icon).size(px(28.)).flex_shrink_0().text_color(p.accent))
                         .child(

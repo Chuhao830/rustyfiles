@@ -46,7 +46,7 @@ impl Render for PinDrag {
         div()
             .px_3()
             .py_1p5()
-            .rounded(theme::RADIUS)
+            .rounded(crate::theme::radius())
             .bg(p.card_bg)
             .border_1()
             .border_color(p.accent)
@@ -66,7 +66,7 @@ struct RecyclePinDrag {
 impl Render for RecyclePinDrag {
     fn render(&mut self, window: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         let p = Palette::for_window(window);
-        div().px_3().py_1p5().rounded(theme::RADIUS).bg(p.card_bg).border_1().border_color(p.accent)
+        div().px_3().py_1p5().rounded(crate::theme::radius()).bg(p.card_bg).border_1().border_color(p.accent)
             .text_sm().text_color(p.text).shadow_md().child(t!("Geri Dönüşüm Kutusu"))
     }
 }
@@ -92,7 +92,7 @@ impl Render for TabDrag {
         div()
             .px_3()
             .py_1p5()
-            .rounded(theme::RADIUS)
+            .rounded(crate::theme::radius())
             .bg(p.tab_active)
             .border_1()
             .border_color(p.accent)
@@ -2823,7 +2823,7 @@ impl Workspace {
                         .px_2()
                         .flex()
                         .items_center()
-                        .rounded(theme::RADIUS_SM)
+                        .rounded(crate::theme::radius_sm())
                         .bg(p.hover)
                         .border_1()
                         .border_color(p.border)
@@ -3256,8 +3256,8 @@ impl Workspace {
         if history.is_empty() {
             return None;
         }
-        let mut list = v_flex().absolute().top(px(38.)).left_0().right_0().py_1().rounded(theme::RADIUS).bg(p.card_bg).border_1().border_color(p.border).shadow_lg();
-        let row = |id: ElementId| h_flex().id(id).mx_1().px_2().h(px(28.)).gap_2().items_center().rounded(theme::RADIUS_SM).text_sm().hover(|s| s.bg(p.hover)).cursor_pointer();
+        let mut list = v_flex().absolute().top(px(38.)).left_0().right_0().py_1().rounded(crate::theme::radius()).bg(p.card_bg).border_1().border_color(p.border).shadow_lg();
+        let row = |id: ElementId| h_flex().id(id).mx_1().px_2().h(px(28.)).gap_2().items_center().rounded(crate::theme::radius_sm()).text_sm().hover(|s| s.bg(p.hover)).cursor_pointer();
         for (i, q) in history.into_iter().enumerate() {
             let query = q.clone();
             list = list.child(
@@ -3303,7 +3303,7 @@ impl Workspace {
             .left_0()
             .right_0()
             .py_1()
-            .rounded(theme::RADIUS)
+            .rounded(crate::theme::radius())
             .bg(p.card_bg)
             .border_1()
             .border_color(p.border)
@@ -3319,7 +3319,7 @@ impl Workspace {
                     .h(px(28.))
                     .gap_2()
                     .items_center()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .text_sm()
                     .when(sel, |d| d.bg(p.selection))
                     .hover(|s| s.bg(p.hover))
@@ -3383,7 +3383,7 @@ impl Workspace {
                 .px_2()
                 .gap_1p5()
                 .items_center()
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .bg(p.hover)
                 .border_1()
                 .border_color(p.border)
@@ -3547,8 +3547,8 @@ impl Workspace {
                     // A closed shape that stands a little above the strip's bottom (issue 168: "since the base of the tab shape doesn't
                     // rest on anything, it looks strange"): nothing under the strip continues the tab, so a tab open at the bottom
                     // looked cut off. Over glass the selected tab is the engine's lens, whose shape is drawn standing on the strip.
-                    .when(self.tab_lens, |d| d.rounded_t(theme::RADIUS))
-                    .when(!self.tab_lens, |d| d.rounded(theme::RADIUS).mb(px(2.)))
+                    .when(self.tab_lens, |d| d.rounded_t(crate::theme::radius()))
+                    .when(!self.tab_lens, |d| d.rounded(crate::theme::radius()).mb(px(2.)))
                     .text_sm()
                     // while the tab moves (tabs open or close beside it, the window is resized) the scene paints the fill itself: the
                     // engine's lens would trail the tab (see glass::LensPhase)
@@ -3557,7 +3557,7 @@ impl Workspace {
                         d.relative().child(crate::glass::lens_probe_shaped(
                             crate::glass::SLOT_TAB,
                             key,
-                            crate::glass::LensShape::Tab { radius: f32::from(theme::RADIUS) },
+                            crate::glass::LensShape::Tab { radius: f32::from(crate::theme::radius()) },
                         ))
                     })
                     .when(!active, |d| d.text_color(p.text_secondary).hover(|s| s.bg(p.hover)))
@@ -3616,7 +3616,7 @@ impl Workspace {
                                 .flex()
                                 .items_center()
                                 .justify_center()
-                                .rounded(theme::RADIUS_SM)
+                                .rounded(crate::theme::radius_sm())
                                 .text_color(if active { p.text_secondary } else { p.text_tertiary })
                                 .when(!active, |d| d.invisible())
                                 .when(!roomy, |d| d.hidden())
@@ -3646,7 +3646,7 @@ impl Workspace {
                             .flex()
                             .items_center()
                             .justify_center()
-                            .rounded(theme::RADIUS_SM)
+                            .rounded(crate::theme::radius_sm())
                             // like Files: every tab shows its close button while there is room
                             .when(!roomy && !active, |d| d.invisible())
                             .group_hover("tab", |s| s.visible())
@@ -3782,9 +3782,9 @@ impl Workspace {
             .flex()
             .items_center()
             .justify_center()
-            .when(!plus_lens, |d| d.rounded(theme::RADIUS_SM))
+            .when(!plus_lens, |d| d.rounded(crate::theme::radius_sm()))
             .when(plus_lens, |d| {
-                d.relative().rounded_full().child(crate::glass::lens_probe_shaped(
+                d.relative().rounded(crate::theme::radius_full()).child(crate::glass::lens_probe_shaped(
                     crate::glass::SLOT_NEW_TAB,
                     crate::glass::key_of("new-tab"),
                     crate::glass::LensShape::Circle,
@@ -3853,7 +3853,7 @@ impl Workspace {
                                 .flex()
                                 .items_center()
                                 .justify_center()
-                                .rounded(theme::RADIUS_SM)
+                                .rounded(crate::theme::radius_sm())
                                 .text_color(p.text_secondary)
                                 .hover(|s| s.bg(p.hover))
                                 .when(!popups_open, |d| d.tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new(t!("Sekme eylemleri")).build(w, cx)))
@@ -4614,7 +4614,7 @@ impl Workspace {
             .flex()
             .items_center()
             .justify_center()
-            .rounded(theme::RADIUS_SM)
+            .rounded(crate::theme::radius_sm())
             .text_color(if enabled { p.text } else { p.text_tertiary })
             .when(enabled, |d| {
                 d.hover(|s| s.bg(p.hover))
@@ -4662,7 +4662,7 @@ impl Workspace {
                 .pl_2()
                 .gap_1()
                 .items_center()
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .bg(p.selection)
                 .text_xs()
                 .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new(t!("Aramayı düzenle")).build(w, cx))
@@ -4676,7 +4676,7 @@ impl Workspace {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .rounded(theme::RADIUS_SM)
+                        .rounded(crate::theme::radius_sm())
                         .hover(|s| s.bg(p.hover))
                         .child(Icon::new(L::X).size(px(11.)))
                         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -4696,7 +4696,7 @@ impl Workspace {
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .text_color(if on { p.accent } else { p.text_secondary })
                 .when(on, |d| d.bg(p.selection))
                 .hover(|s| s.bg(p.hover))
@@ -4728,14 +4728,14 @@ impl Workspace {
             .pr_1()
             .gap_1()
             .items_center()
-            .when(explorer_look, |d| d.rounded(theme::RADIUS))
-            .when(!explorer_look, |d| d.rounded_full())
+            .when(explorer_look, |d| d.rounded(crate::theme::radius()))
+            .when(!explorer_look, |d| d.rounded(crate::theme::radius_full()))
             .bg(p.content_bg)
             .border_1()
             .border_color(if focused { p.accent } else { p.border })
             .relative()
             // the New Year's frost (seasonal.rs)
-            .when(crate::seasonal::on(cx), |d| d.child(crate::seasonal::frost(if explorer_look { f32::from(theme::RADIUS) } else { 18. }, p.dark)))
+            .when(crate::seasonal::on(cx), |d| d.child(crate::seasonal::frost(if explorer_look { f32::from(crate::theme::radius()) } else { 18. }, p.dark)))
             .capture_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
                 if this.search_mode && ev.keystroke.key == "escape" {
                     this.exit_search(window, cx);
@@ -4929,7 +4929,7 @@ impl Workspace {
                 .flex_shrink_0()
                 .flex()
                 .items_center()
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .text_color(if enabled { p.text } else { p.text_tertiary })
                 .tooltip(move |w, cx| crate::preview::clear_of_preview(gpui_kit::component::tooltip::Tooltip::new(crate::i18n::t_tip(tip)).build(w, cx), cx))
                 .when(enabled, |d| {
@@ -4963,7 +4963,7 @@ impl Workspace {
                 .gap_1()
                 .flex_shrink_0()
                 .items_center()
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .text_sm()
                 .text_color(if enabled { p.text } else { p.text_tertiary })
                 .when(!popups_open, |d| d.tooltip(move |w, cx| crate::preview::clear_of_preview(gpui_kit::component::tooltip::Tooltip::new(crate::i18n::t(tip)).build(w, cx), cx)))
@@ -5194,7 +5194,7 @@ impl Workspace {
                                 .flex()
                                 .items_center()
                                 .gap_1p5()
-                                .rounded(theme::RADIUS_SM)
+                                .rounded(crate::theme::radius_sm())
                                 .text_sm()
                                 .tab_index(0)
                                 .cursor_pointer()
@@ -5221,7 +5221,7 @@ impl Workspace {
                         .relative()
                         .role(Role::Button).aria_label(menu_name)
                         .h(px(theme::command_button_px())).px_2().gap_1().flex_shrink_0().items_center()
-                        .rounded(theme::RADIUS_SM).tab_index(0).cursor_pointer()
+                        .rounded(crate::theme::radius_sm()).tab_index(0).cursor_pointer()
                         .hover(|s| s.bg(p.hover)).active(|s| s.bg(p.pressed))
                         .when(!popups_open, |d| d.tooltip(move |w, cx| crate::preview::clear_of_preview(gpui_kit::component::tooltip::Tooltip::new(menu_name).build(w, cx), cx)))
                         .child(Icon::new(L::Layers).size(px(16.)))
@@ -5247,7 +5247,7 @@ impl Workspace {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .rounded(theme::RADIUS_SM)
+                        .rounded(crate::theme::radius_sm())
                         .hover(|s| s.bg(p.hover))
                         .tooltip(move |w, cx| crate::preview::clear_of_preview(gpui_kit::component::tooltip::Tooltip::new(format!("{tip}  (Ctrl+Shift+G)")).build(w, cx), cx))
                         .on_click(cx.listener(|this, _, _, cx| {
@@ -5274,7 +5274,7 @@ impl Workspace {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .tooltip(|w, cx| crate::preview::clear_of_preview(gpui_kit::component::tooltip::Tooltip::new(t!("Filtrele")).build(w, cx), cx))
                     .when(filter_on, |d| d.bg(p.selection).text_color(p.accent))
                     .when(!filter_on, |d| d.hover(|s| s.bg(p.hover)))
@@ -5298,7 +5298,7 @@ impl Workspace {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .tooltip(|w, cx| crate::preview::clear_of_preview(gpui_kit::component::tooltip::Tooltip::new(t!("Önizleme bölmesi  (Alt+P)")).build(w, cx), cx))
                     .when(preview_open, |d| d.bg(p.selection).text_color(p.accent))
                     .when(!preview_open, |d| d.hover(|s| s.bg(p.hover)))
@@ -5352,7 +5352,7 @@ impl Workspace {
                 .flex_shrink_0()
                 .flex()
                 .items_center()
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .text_color(if enabled { p.text } else { p.text_tertiary })
                 .tooltip(move |w, cx| crate::preview::clear_of_preview(gpui_kit::component::tooltip::Tooltip::new(crate::i18n::t_tip(tip)).build(w, cx), cx))
                 .when(enabled, |d| d.hover(|s| s.bg(p.hover)).active(|s| s.bg(p.pressed)))
@@ -5419,7 +5419,7 @@ impl Workspace {
                     .px_2()
                     .gap_1()
                     .items_center()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .bg(p.hover)
                     .child(Icon::new(L::Search).size(px(14.)).text_color(p.text_secondary))
                     .child(crate::text_menu::input(&search).appearance(false).cleanable(true)),
@@ -5491,7 +5491,7 @@ impl Workspace {
             .flex()
             .items_center()
             .px_1()
-            .rounded(theme::RADIUS_SM)
+            .rounded(crate::theme::radius_sm())
             .hover(|s| s.bg(p.hover))
             .child(if windows_theme {
                 crate::icons::windows_home_icon(px(14.))
@@ -5510,7 +5510,7 @@ impl Workspace {
                 .flex()
                 .items_center()
                 .px_0p5()
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .hover(|s| s.bg(p.hover))
                 .child(Icon::new(L::ChevronRight).size(px(12.)).text_color(p.text_tertiary))
                 .on_hover({
@@ -5541,7 +5541,7 @@ impl Workspace {
                             .flex()
                             .items_center()
                             .px_1p5()
-                            .rounded(theme::RADIUS_SM)
+                            .rounded(crate::theme::radius_sm())
                             .text_color(p.text_secondary)
                             .hover(|s| s.bg(p.hover).text_color(p.text))
                             .child("…")
@@ -5564,7 +5564,7 @@ impl Workspace {
                     .flex()
                     .items_center()
                     .px_1p5()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .whitespace_nowrap()
                     .when(last, |d| d.font_weight(FontWeight::MEDIUM))
                     .when(!last, |d| d.text_color(p.text_secondary))
@@ -5838,7 +5838,7 @@ impl Workspace {
             .gap(if windows_theme { px(4.) } else { px(8.) })
             .items_center()
             .when(rail, |d| d.justify_center())
-            .rounded(if self.sidebar_lens { crate::glass::row_radius(32.) } else { theme::RADIUS_SM })
+            .rounded(crate::theme::corner(if self.sidebar_lens { crate::glass::row_radius(32.) } else { crate::theme::radius_sm() }))
             .map(|d| if metrics { d.text_size(px(12.)) } else { d.text_sm() })
             // the sidebar's own text size (Settings > Appearance), as a share of the usual: 12 px with Explorer's measures, otherwise
             // `text_sm`'s 14 px on 20 px lines
@@ -5878,7 +5878,7 @@ impl Workspace {
                                 .flex()
                                 .items_center()
                                 .justify_center()
-                                .rounded(px(4.))
+                                .rounded(crate::theme::corner(px(4.)))
                                 .bg(p.sidebar_bg)
                                 .border_1()
                                 .border_color(p.border)
@@ -5909,7 +5909,7 @@ impl Workspace {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .rounded(theme::RADIUS_SM)
+                        .rounded(crate::theme::radius_sm())
                         .hover(|s| s.bg(p.hover))
                         .on_click(cx.listener(move |this, _, window, cx| {
                             cx.stop_propagation();
@@ -5938,7 +5938,7 @@ impl Workspace {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .rounded(theme::RADIUS_SM)
+                        .rounded(crate::theme::radius_sm())
                         .hover(move |s| s.bg(eject_hover))
                         .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new(crate::i18n::t("Güvenle çıkar")).build(w, cx))
                         .on_click(cx.listener(move |this, _, window, cx| {
@@ -6030,7 +6030,7 @@ impl Workspace {
                         .left(px(8.))
                         .right(px(8.))
                         .h(px(2.))
-                        .rounded_full()
+                        .rounded(crate::theme::radius_full())
                         .bg(drop_border)
                         .when(after, |d| d.bottom(px(-2.)))
                         .when(!after, |d| d.top(px(-2.))),
@@ -6221,7 +6221,7 @@ impl Workspace {
             div()
                 .id("sb-pin-header")
                 .flex_shrink_0()
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .child(pin_header)
                 // with pins, a line over the first one says where the folders go; with none, the heading itself lights up
                 .drag_over::<ExternalPaths>(move |s, _, _, _| if none_pinned { s.bg(drop_bg) } else { s })
@@ -6317,7 +6317,7 @@ impl Workspace {
                     .px_2()
                     .gap_2()
                     .items_center()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .border_1()
                     .border_dashed()
                     .border_color(p.divider)
@@ -6417,9 +6417,9 @@ impl Workspace {
                     .mt(px(5.))
                     .h(px(2.))
                     .w_full()
-                    .rounded_full()
+                    .rounded(crate::theme::radius_full())
                     .bg(p.pressed)
-                    .child(div().h_full().rounded_full().bg(if frac > 0.9 { p.danger } else { p.accent }).w(relative(frac)));
+                    .child(div().h_full().rounded(crate::theme::radius_full()).bg(if frac > 0.9 { p.danger } else { p.accent }).w(relative(frac)));
                 if !space_numbers {
                     return line.into_any_element();
                 }
@@ -6514,7 +6514,7 @@ impl Workspace {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .rounded(px(4.))
+                        .rounded(crate::theme::corner(px(4.)))
                         .hover(|d| d.bg(p.hover))
                         .child(Icon::new(if open { L::ChevronDown } else { L::ChevronRight }).size(px(12.)).text_color(p.text_tertiary))
                         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -6828,7 +6828,7 @@ impl Workspace {
                     .px_2()
                     .gap_1()
                     .items_center()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .hover(|s| s.bg(p.hover).text_color(p.text))
                     .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new(t!("Klasörü düzenleyicide aç")).build(w, cx))
                     .child(Icon::new(L::Code).size(px(12.)))
@@ -6858,7 +6858,7 @@ impl Workspace {
                             div()
                                 .id("cmp-end")
                                 .p_0p5()
-                                .rounded(theme::RADIUS_SM)
+                                .rounded(crate::theme::radius_sm())
                                 .cursor_pointer()
                                 .hover(|s| s.bg(p.hover).text_color(p.text))
                                 .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new(t!("Karşılaştırmayı bitir")).build(w, cx))
@@ -6921,7 +6921,7 @@ impl Workspace {
                                 .px_2()
                                 .gap_1()
                                 .items_center()
-                                .rounded(theme::RADIUS_SM)
+                                .rounded(crate::theme::radius_sm())
                                 .hover(|s| s.bg(p.hover).text_color(p.text))
                                 .active(|s| s.bg(p.pressed))
                         };
@@ -6961,7 +6961,7 @@ impl Workspace {
                             .px_2()
                             .gap_1()
                             .items_center()
-                            .rounded(theme::RADIUS_SM)
+                            .rounded(crate::theme::radius_sm())
                             .text_color(p.accent)
                             .hover(|s| s.bg(p.hover))
                             .child(Icon::new(L::RefreshCw).size(px(12.)))
@@ -6979,7 +6979,7 @@ impl Workspace {
                             .px_2()
                             .gap_1()
                             .items_center()
-                            .rounded(theme::RADIUS_SM)
+                            .rounded(crate::theme::radius_sm())
                             .text_color(p.accent)
                             .hover(|s| s.bg(p.hover))
                             .child(Icon::new(L::ArrowDownToLine).size(px(12.)))
@@ -7870,7 +7870,7 @@ fn render_backend_badge(p: &Palette) -> impl IntoElement + use<> {
         .py_0p5()
         .gap_1()
         .items_center()
-        .rounded_full()
+        .rounded(crate::theme::radius_full())
         .bg(p.hover)
         .hover(|s| s.bg(p.pressed))
         .cursor_pointer()
@@ -8368,7 +8368,7 @@ impl Render for Workspace {
                 .bg(rail_peek_bg_color(glass_on, self.rail_peek_bg.filter(|c| rail_peek_color_matches(*c, p.dark)), p.content_bg))
                 .border_r_1()
                 .border_color(p.border)
-                .rounded_r(theme::RADIUS)
+                .rounded_r(crate::theme::radius())
                 .shadow_lg()
                 // the content under it gets no hover, drag or press while it is out (Discord, 2026-11-30: a folder's details card,
                 // the splitter's cursor and a marquee showed through it)
@@ -8412,7 +8412,7 @@ impl Render for Workspace {
                     .id(id)
                     .px_2()
                     .py_0p5()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .cursor_pointer()
                     .when(star, |d| d.text_color(p.accent))
                     .hover(|s| s.bg(p.hover))
@@ -8462,7 +8462,7 @@ impl Render for Workspace {
                     .px_2()
                     .py_0p5()
                     .flex_shrink_0()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .cursor_pointer()
                     .when(kind == 0, |d| d.text_color(p.accent))
                     .hover(|s| s.bg(p.hover))
@@ -8578,7 +8578,7 @@ impl Render for Workspace {
                                         div()
                                             .id(("pane-step", usize::from(is_right) * 4096 + i))
                                             .px_1()
-                                            .rounded(px(3.))
+                                            .rounded(crate::theme::corner(px(3.)))
                                             .when(i == last, |d| d.font_weight(FontWeight::MEDIUM))
                                             .when(i < last, |d| d.cursor_pointer().hover(|s| s.bg(p.hover)))
                                             .child(name)
@@ -8715,7 +8715,7 @@ impl Render for Workspace {
                         .w(relative(0.8))
                         .h(relative(0.82))
                         .p_4()
-                        .rounded(theme::RADIUS)
+                        .rounded(crate::theme::radius())
                         .bg(p.card_bg)
                         .border_1()
                         .border_color(p.border)
@@ -9075,9 +9075,9 @@ impl Render for Workspace {
                             .flex_col()
                             // (compact: no margin and no round corners at the right and the bottom, only the edges that face the
                             // sidebar and the bars)
-                            .when(!windows_theme && !compact, |d| d.mr_2().rounded(theme::RADIUS).border_1().border_color(p.border))
+                            .when(!windows_theme && !compact, |d| d.mr_2().rounded(crate::theme::radius()).border_1().border_color(p.border))
                             .when(left_inset > 0., |d| d.ml_2())
-                            .when(!windows_theme && compact, |d| d.rounded_tl(theme::RADIUS).border_l_1().border_t_1().border_color(p.border))
+                            .when(!windows_theme && compact, |d| d.rounded_tl(crate::theme::radius()).border_l_1().border_t_1().border_color(p.border))
                             .children(content_commandbar)
                             .children(filter_strip)
                             // (in the Open / Save dialog, a click in the list is the user's own pick: PickSession::touched)

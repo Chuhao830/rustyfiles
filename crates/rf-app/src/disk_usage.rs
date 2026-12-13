@@ -388,7 +388,7 @@ impl Render for DiskUsageView {
                     .id(("crumb", i))
                     .px_1p5()
                     .py_0p5()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .text_sm()
                     .whitespace_nowrap()
                     .when(last, |d| d.font_weight(FontWeight::SEMIBOLD).text_color(p.text))
@@ -403,7 +403,7 @@ impl Render for DiskUsageView {
             .flex()
             .items_center()
             .justify_center()
-            .rounded(theme::RADIUS_SM)
+            .rounded(crate::theme::radius_sm())
             .when(can_up, |d| d.cursor_pointer().hover(|s| s.bg(p.hover)).on_click(cx.listener(|v, _, _, cx| v.up(cx))))
             .child(Icon::new(L::ArrowUp).size(px(16.)).text_color(if can_up { p.text } else { p.text_tertiary }));
         let seg = |id: &'static str, label: &'static str, m: Metric| {
@@ -412,7 +412,7 @@ impl Render for DiskUsageView {
                 .id(id)
                 .px_2()
                 .py_0p5()
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .text_xs()
                 .cursor_pointer()
                 .when(on, |d| d.bg(p.selection).text_color(p.text))
@@ -427,7 +427,7 @@ impl Render for DiskUsageView {
                 .id(id)
                 .px_2()
                 .py_0p5()
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .text_xs()
                 .cursor_pointer()
                 .when(on, |d| d.bg(p.selection).text_color(p.text))
@@ -438,7 +438,7 @@ impl Render for DiskUsageView {
         let tabs = h_flex()
             .gap_0p5()
             .p_0p5()
-            .rounded(theme::RADIUS_SM)
+            .rounded(crate::theme::radius_sm())
             .bg(p.pressed)
             .child(tab_seg("t-usage", t!("Kullanım"), Tab::Usage))
             .child(tab_seg("t-dupes", t!("Kopyalar"), Tab::Duplicates));
@@ -462,7 +462,7 @@ impl Render for DiskUsageView {
                 h_flex()
                     .gap_0p5()
                     .p_0p5()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .bg(p.pressed)
                     .child(seg("m-logical", t!("Boyut"), Metric::Logical))
                     .child(seg("m-disk", t!("Diskteki boyut"), Metric::OnDisk)),
@@ -498,7 +498,7 @@ impl Render for DiskUsageView {
                     .gap_2()
                     .items_center()
                     .flex_shrink_0()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .text_sm()
                     .cursor_pointer()
                     .when(sel, |d| d.bg(p.selection).child(theme::selection_pill(&p)))
@@ -523,7 +523,7 @@ impl Render for DiskUsageView {
                             .flex()
                             .items_center()
                             .gap_1()
-                            .child(div().h(px(4.)).flex_1().rounded_full().bg(p.pressed).child(div().h_full().rounded_full().bg(p.accent).w(relative(frac.clamp(0.0, 1.0)))))
+                            .child(div().h(px(4.)).flex_1().rounded(crate::theme::radius_full()).bg(p.pressed).child(div().h_full().rounded(crate::theme::radius_full()).bg(p.accent).w(relative(frac.clamp(0.0, 1.0)))))
                             .child(div().w(px(34.)).text_xs().text_right().text_color(p.text_tertiary).child(crate::i18n::pct(frac * 100.))),
                     )
                     .child(div().w(px(54.)).flex_shrink_0().text_xs().text_right().text_color(p.text_tertiary).when(is_dir, |d| d.child(count(t.files(id) as u64)))),
@@ -569,7 +569,7 @@ impl Render for DiskUsageView {
                 .top(px(r.y))
                 .w(px(r.w))
                 .h(px(r.h))
-                .rounded(px(if r.w > 14. && r.h > 14. { 4. } else { 1.5 }))
+                .rounded(crate::theme::corner(px(if r.w > 14. && r.h > 14. { 4. } else { 1.5 })))
                 .overflow_hidden()
                 .bg(base)
                 // every tile has its 1 px border, clear when it shows none: one added only under the pointer moved the text by a pixel

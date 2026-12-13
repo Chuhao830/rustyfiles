@@ -728,7 +728,7 @@ impl MenuView {
             .px(px(10.))
             .gap(px(10.))
             .items_center()
-            .rounded(px(8.))
+            .rounded(crate::theme::corner(px(8.)))
             .cursor_pointer()
             .text_size(px(13.))
             .when(name_row, |d| d.font_weight(FontWeight::SEMIBOLD))

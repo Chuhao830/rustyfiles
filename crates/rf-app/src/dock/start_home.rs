@@ -146,7 +146,7 @@ impl StartView {
             .px(px(14.))
             .gap_2()
             .items_center()
-            .rounded(px(page::SEARCH_RADIUS))
+            .rounded(crate::theme::corner(px(page::SEARCH_RADIUS)))
             .bg(pal.field_fill().hsla())
             .border_1()
             .border_color(pal.separator().hsla())
@@ -171,7 +171,7 @@ impl StartView {
             .px(px(8.))
             .gap(px(4.))
             .items_center()
-            .rounded(px(6.))
+            .rounded(crate::theme::corner(px(6.)))
             // (room for the keyboard ring, which is the border's colour)
             .border_2()
             .border_color(transparent_black())
@@ -204,7 +204,7 @@ impl StartView {
             .items_center()
             .pt(px(12.))
             .gap(px(6.))
-            .rounded(px(8.))
+            .rounded(crate::theme::corner(px(8.)))
             .cursor_pointer()
             .when(selected, |d| d.bg(sel_fill).child(theme::selection_pill(&theme)))
             .when(!selected, |d| d.hover(move |s| s.bg(hover)))
@@ -300,9 +300,9 @@ impl StartView {
             }
             // held on the middle of another tile: that tile is marked (the app goes into its folder); else the cell it would land in
             if let Some((col, row)) = self.onto_cell() {
-                grid = grid.child(div().absolute().left(px(col * CELL_W + 6.0)).top(px(row * page::TILE_H + 4.0)).w(px(CELL_W - 12.0)).h(px(page::TILE_H - 8.0)).rounded(px(10.)).border_2().border_color(theme.accent).bg(hover));
+                grid = grid.child(div().absolute().left(px(col * CELL_W + 6.0)).top(px(row * page::TILE_H + 4.0)).w(px(CELL_W - 12.0)).h(px(page::TILE_H - 8.0)).rounded(crate::theme::corner(px(10.))).border_2().border_color(theme.accent).bg(hover));
             } else if let Some((col, row)) = self.landing_cell() {
-                grid = grid.child(div().absolute().left(px(col * CELL_W)).top(px(row * page::TILE_H)).w(px(CELL_W)).h(px(page::TILE_H)).rounded(px(8.)).bg(hover));
+                grid = grid.child(div().absolute().left(px(col * CELL_W)).top(px(row * page::TILE_H)).w(px(CELL_W)).h(px(page::TILE_H)).rounded(crate::theme::corner(px(8.))).bg(hover));
             }
             for (local, &i) in shown.iter().enumerate() {
                 if i == held {
@@ -335,7 +335,7 @@ impl StartView {
                         .items_center()
                         .justify_center()
                         .cursor_pointer()
-                        .child(div().size(px(6.)).rounded_full().bg(if on { text } else { secondary.opacity(0.45) }))
+                        .child(div().size(px(6.)).rounded(crate::theme::radius_full()).bg(if on { text } else { secondary.opacity(0.45) }))
                         .on_click(cx.listener(move |this, _, _, cx| {
                             if this.live() {
                                 this.grid_page = p;
@@ -376,7 +376,7 @@ impl StartView {
                             .px(px(8.))
                             .gap(px(12.))
                             .items_center()
-                            .rounded(px(8.))
+                            .rounded(crate::theme::corner(px(8.)))
                             .cursor_pointer()
                             .when(selected, |d| d.bg(sel_fill).child(theme::selection_pill(&theme)))
                             .when(!selected, |d| d.hover(move |s| s.bg(hover)))
@@ -466,7 +466,7 @@ impl StartView {
                                 .px(px(10.))
                                 .gap_3()
                                 .items_center()
-                                .rounded(px(8.))
+                                .rounded(crate::theme::corner(px(8.)))
                                 .cursor_pointer()
                                 .when(selected, |d| d.bg(sel_fill).child(theme::selection_pill(&theme)))
                                 .when(!selected, |d| d.hover(move |s| s.bg(hover)))

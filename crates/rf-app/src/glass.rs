@@ -269,7 +269,8 @@ pub fn lens_phase(hwnd: isize, slot: u8) -> LensPhase {
 /// How round a list row is while the glass lens marks the selection: as round as the lens on a row of that height, so the hover
 /// behind another row has the lens's corners (it had the plain 6 px ones beside the lens's 14).
 pub fn row_radius(height: f32) -> Pixels {
-    px((height / 2.0).min(LENS_MAX_RADIUS))
+    // (square corners: the lens is a straight band, as everything else is then)
+    crate::theme::corner(px((height / 2.0).min(LENS_MAX_RADIUS)))
 }
 
 pub fn lens_stand_in(dark: bool, height: f32) -> impl IntoElement {
@@ -279,7 +280,7 @@ pub fn lens_stand_in(dark: bool, height: f32) -> impl IntoElement {
         .top_0()
         .left_0()
         .size_full()
-        .rounded(px((height / 2.0).min(LENS_MAX_RADIUS)))
+        .rounded(crate::theme::corner(px((height / 2.0).min(LENS_MAX_RADIUS))))
         .bg(gpui_kit::hsla(0., 0., 1., fill))
         .border_1()
         .border_color(gpui_kit::hsla(0., 0., 1., edge))

@@ -194,7 +194,7 @@ pub fn switch_track(id: ElementId, p: &Palette, on: bool, disabled: bool, toggle
         .top(px(rest.y))
         .w(px(rest.w))
         .h(px(rest.h))
-        .rounded_full()
+        .rounded(crate::theme::radius_full())
         .bg(switch_thumb_fill(false, disabled));
     thumb.style().box_shadow = Some(shadow(1., 2., 0.18));
     if !disabled {
@@ -215,7 +215,7 @@ pub fn switch_track(id: ElementId, p: &Palette, on: bool, disabled: bool, toggle
         .flex_shrink_0()
         .w(px(SW_W))
         .h(px(SW_H))
-        .rounded_full()
+        .rounded(crate::theme::radius_full())
         .bg(switch_track_fill(on, p.dark, disabled, p.accent))
         // (only while the thumb slides a frame is asked for)
         .child(
@@ -318,9 +318,9 @@ pub fn slider_parts(id: usize, group: SharedString, p: &Palette, inner_w: f32, f
         .top(px((inner_h - SL_TRACK_H) / 2.0))
         .w(px(at.track_w))
         .h(px(SL_TRACK_H))
-        .rounded_full()
+        .rounded(crate::theme::radius_full())
         .bg(slider_track_fill(p.dark))
-        .child(div().h_full().w(px(at.fill_w)).rounded_full().bg(p.accent))
+        .child(div().h_full().w(px(at.fill_w)).rounded(crate::theme::radius_full()).bg(p.accent))
         .into_any_element();
     let (rest, held) = (slider_thumb(false), slider_thumb(true));
     let now = if dragging { held } else { rest };
@@ -331,7 +331,7 @@ pub fn slider_parts(id: usize, group: SharedString, p: &Palette, inner_w: f32, f
         .top(px(now.y))
         .w(px(now.w))
         .h(px(now.h))
-        .rounded_full();
+        .rounded(crate::theme::radius_full());
     if dragging {
         thumb = thumb.bg(switch_thumb_fill(true, false)).border_1().border_color(white(LENS_RIM));
         thumb.style().box_shadow = Some(shadow(3., 10., 0.28));
@@ -504,7 +504,7 @@ impl Glide {
 
 /// The capsule itself, `top` px from the top of the list's content, as wide as the content.
 pub fn highlight_capsule(top: f32, m: &Metrics, dark: bool) -> AnyElement {
-    div().absolute().left_0().right_0().top(px(top)).h(px(m.hl_h)).rounded_full().bg(highlight_fill(dark)).into_any_element()
+    div().absolute().left_0().right_0().top(px(top)).h(px(m.hl_h)).rounded(crate::theme::radius_full()).bg(highlight_fill(dark)).into_any_element()
 }
 
 #[cfg(test)]

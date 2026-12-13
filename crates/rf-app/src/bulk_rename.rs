@@ -290,7 +290,7 @@ fn checkbox(id: &'static str, label: &'static str, on: bool, p: &Palette) -> Sta
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(px(4.))
+                .rounded(crate::theme::corner(px(4.)))
                 .border_1()
                 .border_color(if on { p.accent } else { p.text_tertiary })
                 .when(on, |d| d.bg(p.accent))
@@ -304,7 +304,7 @@ fn chip(id: impl Into<ElementId>, label: &'static str, on: bool, p: &Palette) ->
         .id(id)
         .px_3()
         .py_1()
-        .rounded(theme::RADIUS_SM)
+        .rounded(crate::theme::radius_sm())
         .text_sm()
         .cursor_pointer()
         .when(on, |d| d.bg(p.card_bg).text_color(p.text).shadow_sm())
@@ -320,7 +320,7 @@ fn button(id: &'static str, label: &'static str, primary: bool, enabled: bool, p
         .flex()
         .items_center()
         .justify_center()
-        .rounded(theme::RADIUS_SM)
+        .rounded(crate::theme::radius_sm())
         .text_sm()
         .when(primary, |d| d.bg(p.accent).text_color(p.accent_text))
         .when(!primary, |d| d.bg(p.hover))
@@ -367,7 +367,7 @@ impl Render for BulkRename {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .cursor_pointer()
                     .hover(|s| s.bg(p.hover))
                     .child(Icon::new(L::X).size(px(14.)))
@@ -376,7 +376,7 @@ impl Render for BulkRename {
 
         // Mode segmented control
         let tabs = [(Tab::Find, t!("Bul ve değiştir")), (Tab::Pattern, t!("Desen")), (Tab::Case, t!("Büyük/küçük harf")), (Tab::Affix, t!("Önek/sonek"))];
-        let mut seg = h_flex().p_0p5().gap_0p5().rounded(theme::RADIUS).bg(p.hover);
+        let mut seg = h_flex().p_0p5().gap_0p5().rounded(crate::theme::radius()).bg(p.hover);
         for (i, (t, label)) in tabs.into_iter().enumerate() {
             seg = seg.child(chip(("br-tab", i), label, self.tab == t, &p).on_click(cx.listener(move |this, _, _, cx| {
                 this.tab = t;
@@ -448,7 +448,7 @@ impl Render for BulkRename {
                 )
                 .into_any_element(),
             Tab::Case => {
-                let mut row = h_flex().p_0p5().gap_0p5().rounded(theme::RADIUS).bg(p.hover).w_auto();
+                let mut row = h_flex().p_0p5().gap_0p5().rounded(crate::theme::radius()).bg(p.hover).w_auto();
                 for (i, (k, label)) in [(CaseKind::Lower, t!("küçük harf")), (CaseKind::Upper, t!("BÜYÜK HARF")), (CaseKind::Title, t!("Başlık Düzeni"))]
                     .into_iter()
                     .enumerate()
@@ -510,7 +510,7 @@ impl Render for BulkRename {
                             .px_3()
                             .gap_2()
                             .items_center()
-                            .rounded(theme::RADIUS_SM)
+                            .rounded(crate::theme::radius_sm())
                             .text_sm()
                             .when(bad, |d| d.bg(p.danger.opacity(0.10)))
                             .child(
@@ -599,7 +599,7 @@ impl Render for BulkRename {
         v_flex()
             .w(px(720.))
             .h(px(520.))
-            .rounded(px(12.))
+            .rounded(crate::theme::corner(px(12.)))
             .overflow_hidden()
             .bg(p.card_bg)
             .border_1()

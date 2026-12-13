@@ -1955,7 +1955,7 @@ pub fn render_button(ops: &Entity<Ops>, p: &Palette, cx: &App) -> AnyElement {
         .flex()
         .items_center()
         .justify_center()
-        .rounded(theme::RADIUS_SM)
+        .rounded(crate::theme::radius_sm())
         .text_color(color)
         .when(open, |d| d.bg(p.pressed))
         .when(!open, |d| d.hover(|s| s.bg(p.hover)))
@@ -1964,7 +1964,7 @@ pub fn render_button(ops: &Entity<Ops>, p: &Palette, cx: &App) -> AnyElement {
         .children(crate::transfer_view::pulse_layer(&ring, p.accent, animate))
         .child(Icon::new(if unseen { L::CircleAlert } else { L::ListChecks }).size(px(16.)))
         .when(running == 0 && matches!(crate::installer::state(), crate::installer::State::Ready(_)), |d| {
-            let dot = div().absolute().top(px(5.)).right(px(5.)).size(px(7.)).rounded_full().bg(p.accent);
+            let dot = div().absolute().top(px(5.)).right(px(5.)).size(px(7.)).rounded(crate::theme::radius_full()).bg(p.accent);
             // a few seconds of pulse when it becomes ready (an endless one would keep drawing frames)
             let fresh = crate::installer::ready_since().is_some_and(|t| t.elapsed() < std::time::Duration::from_secs(8));
             if fresh {
@@ -1973,7 +1973,7 @@ pub fn render_button(ops: &Entity<Ops>, p: &Palette, cx: &App) -> AnyElement {
                     div()
                         .absolute()
                         .inset_0()
-                        .rounded(theme::RADIUS_SM)
+                        .rounded(crate::theme::radius_sm())
                         .border_2()
                         .border_color(ring)
                         .with_animation(
@@ -1995,7 +1995,7 @@ pub fn render_button(ops: &Entity<Ops>, p: &Palette, cx: &App) -> AnyElement {
                     .min_w(px(14.))
                     .h(px(14.))
                     .px(px(3.))
-                    .rounded_full()
+                    .rounded(crate::theme::radius_full())
                     .bg(p.accent)
                     .text_color(p.accent_text)
                     .text_size(px(9.))
@@ -2065,7 +2065,7 @@ pub fn render_flyout(ops: &Entity<Ops>, p: &Palette, top: Pixels, cx: &App) -> O
                     .right(px(8.))
                     .w(px(400.))
                     .p_1()
-                    .rounded(theme::RADIUS)
+                    .rounded(crate::theme::radius())
                     .bg(p.card_bg)
                     .border_1()
                     .border_color(p.border)
@@ -2083,7 +2083,7 @@ pub fn render_flyout(ops: &Entity<Ops>, p: &Palette, top: Pixels, cx: &App) -> O
                                     .id("sc-clear")
                                     .px_2()
                                     .py_1()
-                                    .rounded(theme::RADIUS_SM)
+                                    .rounded(crate::theme::radius_sm())
                                     .text_xs()
                                     .border_1()
                                     .border_color(p.border)
@@ -2144,7 +2144,7 @@ fn render_op(ops: &Entity<Ops>, op: &OpState, p: &Palette, cx: &App) -> AnyEleme
         .px_3()
         .py_2()
         .items_start()
-        .rounded(theme::RADIUS_SM)
+        .rounded(crate::theme::radius_sm())
         .hover(|s| s.bg(p.hover))
         .child(div().pt(px(2.)).child(Icon::new(icon).size(px(16.)).text_color(icon_color)))
         .child(
@@ -2183,10 +2183,10 @@ fn render_op(ops: &Entity<Ops>, op: &OpState, p: &Palette, cx: &App) -> AnyEleme
                         div()
                             .h(px(3.))
                             .w_full()
-                            .rounded_full()
+                            .rounded(crate::theme::radius_full())
                             .bg(p.pressed)
                             // unknown total (git, network): a short accent segment
-                            .child(div().h_full().rounded_full().bg(p.accent).w(relative(if op.total == 0 { 0.15 } else { frac.max(0.02) }))),
+                            .child(div().h_full().rounded(crate::theme::radius_full()).bg(p.accent).w(relative(if op.total == 0 { 0.15 } else { frac.max(0.02) }))),
                     )
                 })
                 .child(
@@ -2207,7 +2207,7 @@ fn render_op(ops: &Entity<Ops>, op: &OpState, p: &Palette, cx: &App) -> AnyEleme
                                 .flex()
                                 .items_center()
                                 .px_2()
-                                .rounded(theme::RADIUS_SM)
+                                .rounded(crate::theme::radius_sm())
                                 .text_color(p.accent)
                                 .cursor_pointer()
                                 .hover(|s| s.bg(p.pressed))
@@ -2226,7 +2226,7 @@ fn render_op(ops: &Entity<Ops>, op: &OpState, p: &Palette, cx: &App) -> AnyEleme
                     .flex()
                     .items_center()
                     .justify_center()
-                    .rounded(theme::RADIUS_SM)
+                    .rounded(crate::theme::radius_sm())
                     .text_color(p.text_secondary)
                     .tooltip(move |w, cx| gpui_kit::component::tooltip::Tooltip::new(if is_paused { t!("Devam et") } else { t!("Duraklat") }).build(w, cx))
                     .hover(|s| s.bg(p.pressed))
@@ -2245,7 +2245,7 @@ fn render_op(ops: &Entity<Ops>, op: &OpState, p: &Palette, cx: &App) -> AnyEleme
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .text_color(p.text_secondary)
                 .tooltip(move |w, cx| {
                     gpui_kit::component::tooltip::Tooltip::new(if running { t!("İptal") } else { t!("Kapat") }).build(w, cx)
@@ -2742,7 +2742,7 @@ impl Render for ScView {
         v_flex()
             .size_full()
             // (the Acrylic window is the surface; a Windows without it gets the plain fill)
-            .when(self.explorer_style, |d| d.rounded(theme::RADIUS).bg(p.card_bg).border_1().border_color(p.border).shadow_lg())
+            .when(self.explorer_style, |d| d.rounded(crate::theme::radius()).bg(p.card_bg).border_1().border_color(p.border).shadow_lg())
             .when(!self.explorer_style, |d| {
                 let fill = match &self.glass {
                     Some(g) => Some(crate::glass_watch::panel_fill(p.dark, g.fallback())),
@@ -2814,7 +2814,7 @@ fn panel(ops: &Entity<Ops>, p: &Palette, cx: &App) -> Div {
                         .id("sc-clear")
                         .px_2()
                         .py_1()
-                        .rounded(theme::RADIUS_SM)
+                        .rounded(crate::theme::radius_sm())
                         .text_xs()
                         .border_1()
                         .border_color(p.border)
@@ -2848,7 +2848,7 @@ fn update_row(p: &Palette) -> Option<AnyElement> {
             .px_3()
             .py_2p5()
             .gap_2()
-            .rounded(theme::RADIUS_SM)
+            .rounded(crate::theme::radius_sm())
             .bg(p.selection)
             .border_1()
             .border_color(p.accent)
@@ -2870,7 +2870,7 @@ fn update_row(p: &Palette) -> Option<AnyElement> {
                                 .id("sc-update-restart")
                                 .px_3()
                                 .py_1()
-                                .rounded(theme::RADIUS_SM)
+                                .rounded(crate::theme::radius_sm())
                                 .bg(p.accent)
                                 .text_color(p.accent_text)
                                 .text_xs()
@@ -2889,7 +2889,7 @@ fn update_row(p: &Palette) -> Option<AnyElement> {
                     }),
             )
             .children(pct.map(|pct| {
-                div().h(px(3.)).w_full().rounded_full().bg(p.pressed).child(div().h_full().rounded_full().bg(p.accent).w(relative((pct as f32 / 100.).clamp(0.02, 1.0))))
+                div().h(px(3.)).w_full().rounded(crate::theme::radius_full()).bg(p.pressed).child(div().h_full().rounded(crate::theme::radius_full()).bg(p.accent).w(relative((pct as f32 / 100.).clamp(0.02, 1.0))))
             }))
             .into_any_element(),
     )
@@ -2931,7 +2931,7 @@ pub fn update_toast(p: &Palette, picker: bool) -> Option<AnyElement> {
                     .pr_2()
                     .py_2()
                     .items_center()
-                    .rounded(theme::RADIUS)
+                    .rounded(crate::theme::radius())
                     .bg(p.card_bg)
                     .border_1()
                     .border_color(edge)
@@ -2952,7 +2952,7 @@ pub fn update_toast(p: &Palette, picker: bool) -> Option<AnyElement> {
                             .ml_2()
                             .px_3()
                             .py_1p5()
-                            .rounded(theme::RADIUS_SM)
+                            .rounded(crate::theme::radius_sm())
                             .bg(p.accent)
                             .text_color(p.accent_text)
                             .text_sm()
@@ -2969,7 +2969,7 @@ pub fn update_toast(p: &Palette, picker: bool) -> Option<AnyElement> {
                             .id("update-toast-later")
                             .px_3()
                             .py_1p5()
-                            .rounded(theme::RADIUS_SM)
+                            .rounded(crate::theme::radius_sm())
                             .text_sm()
                             .text_color(p.text_secondary)
                             .cursor_pointer()

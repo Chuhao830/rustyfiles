@@ -238,7 +238,8 @@ pub(crate) enum DialogReg {
 /// instead, is removed. Returns whether the registration changed.
 pub(crate) fn dialog_registration(mode: DialogReg) -> anyhow::Result<bool> {
     use rf_win::dialog_reg as reg;
-    let root = PathBuf::from(std::env::var_os("LOCALAPPDATA").ok_or_else(|| anyhow::anyhow!("no LOCALAPPDATA"))?).join("rustyfiles").join("dialog");
+    // the portable copy keeps its copy of the DLL in its own folder too (`<root>\data\dialog`), like its settings
+    let root = crate::settings::local_data_dir().ok_or_else(|| anyhow::anyhow!("no data folder"))?.join("dialog");
     // nothing of ours registered and no copies kept: nothing to follow, and no folder is made (issue 657: the portable copy made
     // %LocalAppData%\rustyfiles at every start)
     if mode == DialogReg::Follow && !root.exists() && !reg::any_ours(reg::CLASSES) {

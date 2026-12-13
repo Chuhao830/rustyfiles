@@ -930,6 +930,12 @@ pub struct Settings {
     pub hidden_places: Vec<String>,
     /// The accent colour of rustyfiles as "#RRGGBB"; empty: Windows' own accent (Settings > Appearance).
     pub accent_color: String,
+    /// Every corner of the interface square instead of round (Settings › Appearance › "Square corners"; off: the original look).
+    /// Read at paint time through `crate::theme::corner`, the toolkit's own widgets through its `Theme::radius`, and the window
+    /// frames through `rf_win::window::set_square_corners` — one switch for the whole app, no restart.
+    pub square_corners: bool,
+    /// The one-time turn of "square corners" to on for a file that still carries the rounded default (`migrate`) has been made.
+    pub square_corners_offered: bool,
     /// The user's own programs for kinds of files (Settings > File types; `rf_core::openrules`): the first program of a list opens
     /// such a file on a double click, all of them stand first under "Open with". Only rustyfiles follows them.
     pub open_rules: Vec<rf_core::openrules::OpenRule>,
@@ -1797,6 +1803,9 @@ impl Default for Settings {
             hidden_drives: Vec::new(),
             hidden_places: Vec::new(),
             accent_color: String::new(),
+            // on: this build opens square; the switch brings the rounded corners back
+            square_corners: true,
+            square_corners_offered: false,
             open_rules: Vec::new(),
             open_packaged_alone: false,
             run_in_background: true,
@@ -2467,6 +2476,15 @@ impl Settings {
 
     /// Brings settings written by older versions up to date.
     fn migrate(&mut self) {
+        // This build opens square by default. A file saved by an earlier build of this fork carries the `false` its rounded default
+        // wrote into it, so the look would never change on an update; the switch is turned on once here, and turning it back off in
+        // the settings is kept.
+        if !self.square_corners_offered {
+            if !self.square_corners {
+                self.square_corners = true;
+            }
+            self.square_corners_offered = true;
+        }
         // older files: "restore_session = false" means "start with a new tab"
         if !self.restore_session && self.startup == StartupPref::Continue {
             self.startup = StartupPref::NewTab;
@@ -2604,7 +2622,12 @@ impl Settings {
     }
 
     pub(crate) fn apply_side_effects(&self) {
-        rf_win::dock::layout::set_radius(self.dock_corner_radius as f32);
+        // (every corner of the app: our own surfaces read it at paint time, the toolkit's widgets in `apply_component_theme`, the
+        // window frames in rf-win)
+        crate::theme::set_square_corners(self.square_corners);
+        rf_win::window::set_square_corners(self.square_corners);
+        // (square corners win over the dock's own radius: the islands are part of the interface)
+        rf_win::dock::layout::set_radius(if self.square_corners { 0.0 } else { self.dock_corner_radius as f32 });
         rf_win::dock::preview::set_size(self.dock_preview_size.max(1) as f32 / 100.0);
         sync_name_index(self.name_index, &self.index_excluded, self.index_hard_drives, &self.index_drives, &self.index_clouds);
         crate::i18n::set(self.language);
@@ -2740,6 +2763,10 @@ pub fn follow_system_appearance(cx: &mut App) {
     }
 }
 
+/// The toolkit theme's own corner radii (6 px, and 8 px for dialogs and notifications), read the first time
+/// [`apply_component_theme`] runs and kept, so that turning "Square corners" off puts back exactly what the theme had.
+static ROUNDED_RADII: std::sync::OnceLock<(Pixels, Pixels)> = std::sync::OnceLock::new();
+
 /// Keeps gpui-component widgets (inputs, menus) in the same light/dark mode as our palette.
 pub fn apply_component_theme(cx: &mut App) {
     use gpui_kit::component::theme::{Theme, ThemeMode};
@@ -2751,6 +2778,18 @@ pub fn apply_component_theme(cx: &mut App) {
     // The component root paints the theme background under every window; keep it clear so
     // the Mica backdrop shows through (our own surfaces bring their own fills).
     Theme::update(cx, |t| t.background = gpui_kit::transparent_black());
+    // Settings › "Square corners": the toolkit's own widgets (inputs, menus, tooltips, dialogs, slider thumbs, scrollbars) take
+    // their radius from the theme, so zeroing it squares them with the rest of the app. The theme's own radii are remembered the
+    // first time they are seen (`Theme::change` does not reset them), so turning the switch off gives the original look back.
+    let own = *ROUNDED_RADII.get_or_init(|| {
+        let t = cx.global::<Theme>();
+        (t.radius, t.radius_lg)
+    });
+    let (radius, radius_lg) = if cx.global::<Settings>().square_corners { (px(0.), px(0.)) } else { own };
+    Theme::update(cx, |t| {
+        t.radius = radius;
+        t.radius_lg = radius_lg;
+    });
     // Selected text in the inputs (the address bar, rename, search) in the accent: the toolkit's own light selection was all but
     // invisible on our light surfaces (issue 726).
     Theme::update(cx, |t| {
@@ -2812,6 +2851,12 @@ pub fn update(cx: &mut App, f: impl FnOnce(&mut Settings)) {
     }
     s.apply_side_effects();
     apply_component_theme(cx);
+    if s.square_corners != old.square_corners {
+        // (the frame is Windows' own: every window that is open now asks for its corners again, one opened later asks when it is made)
+        for handle in cx.windows() {
+            let _ = handle.update(cx, |_, window, _| rf_win::window::reapply_corners(crate::look::window::hwnd_of(window)));
+        }
+    }
     let icon_pack_changed = s.icon_theme != old.icon_theme || s.icon_theme_pack != old.icon_theme_pack;
     let theme_changed = s.theme != old.theme;
     std::thread::spawn(move || {
@@ -2896,6 +2941,20 @@ mod tests {
         let text = toml::to_string_pretty(&s).unwrap();
         let back = super::Settings::parse_migrated(&text).unwrap();
         assert_eq!(back.pinned, Some(vec![url]), "{text}");
+    }
+
+    /// This build opens square: a settings file without the key does too, a file from an earlier build that still carries the
+    /// rounded default is turned on once, and a choice made here survives a save and a load.
+    #[test]
+    fn square_corners_open_default_and_survive_a_save() {
+        let old = Settings::parse_migrated("theme = \"dark\"\n").unwrap();
+        assert!(old.square_corners, "a file without the key opens square");
+        let rounded = Settings::parse_migrated("square_corners = false\n").unwrap();
+        assert!(rounded.square_corners, "the old rounded default is turned on once");
+        let off = Settings { square_corners: false, square_corners_offered: true, ..Settings::default() };
+        let text = toml::to_string(&off).unwrap();
+        assert!(text.contains("square_corners = false"), "{text}");
+        assert!(!Settings::parse_migrated(&text).unwrap().square_corners, "a choice survives");
     }
 
     #[test]

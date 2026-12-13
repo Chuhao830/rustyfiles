@@ -206,10 +206,10 @@ pub fn snow_on_square(x: f32, y: f32, side: f32, dark: bool) -> AnyElement {
         .top(px(0.))
         .size_full()
         // the shade, a hair lower than the dome's foot
-        .child(div().absolute().left(px(x - over)).top(px(y - rise + 0.9)).w(px(side + 2.0 * over)).h(px(rise + 0.4)).rounded_t(px(rise)).rounded_b(px(over)).bg(shade))
-        .child(div().absolute().left(px(x - over)).top(px(y - rise)).w(px(side + 2.0 * over)).h(px(rise + 0.5)).rounded_t(px(rise)).rounded_b(px(over)).bg(white))
-        .child(div().absolute().left(px(x + side * 0.24)).top(px(y)).w(px(drip * 0.8)).h(px(drip)).rounded_b(px(drip * 0.4)).bg(white))
-        .child(div().absolute().left(px(x + side * 0.68)).top(px(y)).w(px(drip * 0.6)).h(px(drip * 0.7)).rounded_b(px(drip * 0.3)).bg(white))
+        .child(div().absolute().left(px(x - over)).top(px(y - rise + 0.9)).w(px(side + 2.0 * over)).h(px(rise + 0.4)).rounded_t(crate::theme::corner(px(rise))).rounded_b(crate::theme::corner(px(over))).bg(shade))
+        .child(div().absolute().left(px(x - over)).top(px(y - rise)).w(px(side + 2.0 * over)).h(px(rise + 0.5)).rounded_t(crate::theme::corner(px(rise))).rounded_b(crate::theme::corner(px(over))).bg(white))
+        .child(div().absolute().left(px(x + side * 0.24)).top(px(y)).w(px(drip * 0.8)).h(px(drip)).rounded_b(crate::theme::corner(px(drip * 0.4))).bg(white))
+        .child(div().absolute().left(px(x + side * 0.68)).top(px(y)).w(px(drip * 0.6)).h(px(drip * 0.7)).rounded_b(crate::theme::corner(px(drip * 0.3))).bg(white))
         .into_any_element()
 }
 
@@ -246,7 +246,7 @@ fn stroke(points: &[Point<Pixels>], width: f32) -> Option<Path<Pixels>> {
 /// field (which must be `relative()`); it takes no clicks. `radius`: the field's corner radius.
 pub fn frost(radius: f32, dark: bool) -> AnyElement {
     let ice = if dark { hsla(198. / 360., 0.45, 0.86, 0.18) } else { hsla(200. / 360., 0.55, 0.97, 0.75) };
-    let sheet = |angle: f32| div().absolute().inset_0().rounded(px(radius)).bg(linear_gradient(angle, linear_color_stop(ice, 0.0), linear_color_stop(ice.opacity(0.0), 0.36)));
+    let sheet = |angle: f32| div().absolute().inset_0().rounded(crate::theme::corner(px(radius))).bg(linear_gradient(angle, linear_color_stop(ice, 0.0), linear_color_stop(ice.opacity(0.0), 0.36)));
     let grain = if dark { hsla(195. / 360., 0.40, 0.95, 1.0) } else { hsla(204. / 360., 0.35, 0.62, 1.0) };
     let strength = if dark { 0.60 } else { 0.50 };
     div()

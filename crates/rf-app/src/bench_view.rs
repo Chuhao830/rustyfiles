@@ -799,7 +799,7 @@ fn button(id: impl Into<ElementId>, p: &Palette, icon: L, label: impl Into<Share
         .px_3()
         .gap_2()
         .items_center()
-        .rounded(theme::RADIUS_SM)
+        .rounded(crate::theme::radius_sm())
         .text_sm()
         .when(primary, |d| d.bg(p.accent).text_color(p.accent_text).hover(|s| s.opacity(0.9)))
         .when(!primary, |d| d.bg(p.hover).border_1().border_color(p.border).hover(|s| s.bg(p.pressed)))
@@ -811,7 +811,7 @@ fn button(id: impl Into<ElementId>, p: &Palette, icon: L, label: impl Into<Share
 }
 
 fn shell(p: &Palette) -> Div {
-    v_flex().w_full().rounded(theme::RADIUS).bg(p.hover).border_1().border_color(p.border)
+    v_flex().w_full().rounded(crate::theme::radius()).bg(p.hover).border_1().border_color(p.border)
 }
 
 pub fn page(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
@@ -873,7 +873,7 @@ pub fn page(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
         intro = intro.child(
             v_flex()
                 .gap_1p5()
-                .child(div().h(px(4.)).w_full().rounded_full().bg(p.divider).child(div().h_full().w(relative(frac.clamp(0.01, 1.0))).rounded_full().bg(p.accent)))
+                .child(div().h(px(4.)).w_full().rounded(crate::theme::radius_full()).bg(p.divider).child(div().h_full().w(relative(frac.clamp(0.01, 1.0))).rounded(crate::theme::radius_full()).bg(p.accent)))
                 .child(div().text_xs().text_color(p.text_secondary).child(label)),
         );
     }
@@ -896,7 +896,7 @@ pub fn page(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
                 .items_center()
                 .px_4()
                 .py_3()
-                .rounded(theme::RADIUS)
+                .rounded(crate::theme::radius())
                 .border_1()
                 .border_color(p.border)
                 .bg(p.hover)
@@ -955,7 +955,7 @@ fn chip(p: &Palette, id: impl Into<ElementId>, label: &str, on: bool, locked: bo
         .px_3()
         .gap_1p5()
         .items_center()
-        .rounded_full()
+        .rounded(crate::theme::radius_full())
         .border_1()
         .text_sm()
         .when(on, |d| d.bg(p.selection).border_color(p.accent))
@@ -982,7 +982,7 @@ fn race_card(p: &Palette, r: &Results, race: OpenTest, elapsed: f64) -> AnyEleme
                 .h(px(28.))
                 .flex()
                 .items_center()
-                .rounded(theme::RADIUS_SM)
+                .rounded(crate::theme::radius_sm())
                 .text_sm()
                 .when(on, |d| d.bg(p.selection).text_color(p.text))
                 .when(!on, |d| d.text_color(p.text_secondary).hover(|s| s.bg(p.pressed)))
@@ -1006,7 +1006,7 @@ fn race_card(p: &Palette, r: &Results, race: OpenTest, elapsed: f64) -> AnyEleme
                 let frac = (lit / total_dots).clamp(0.0, 1.0) as f32;
                 let color = if app == AppKind::Rustyfiles { p.accent } else { p.text_secondary };
                 (
-                    div().h(px(8.)).w_full().rounded_full().bg(p.divider).child(div().h_full().w(relative(frac.max(0.005))).rounded_full().bg(color)).into_any_element(),
+                    div().h(px(8.)).w_full().rounded(crate::theme::radius_full()).bg(p.divider).child(div().h_full().w(relative(frac.max(0.005))).rounded(crate::theme::radius_full()).bg(color)).into_any_element(),
                     if done { format!("{}{}", ms(m.settled_ms), if m.shared { " *" } else { "" }) } else { t!("Listeleniyor…").to_string() },
                 )
             }

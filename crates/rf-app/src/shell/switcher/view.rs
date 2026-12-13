@@ -575,7 +575,7 @@ impl Render for SwitcherView {
                 .top(lg(pic.top - card.top))
                 .w(lg(pic.width()))
                 .h(lg(pic.height()))
-                .rounded(px(6.))
+                .rounded(crate::theme::corner(px(6.)))
                 .bg(letterbox)
                 .flex()
                 .items_center()
@@ -600,7 +600,7 @@ impl Render for SwitcherView {
                         .id(("switcher-x", i))
                         .size(lg(icon_side))
                         .flex_shrink_0()
-                        .rounded(px(4.))
+                        .rounded(crate::theme::corner(px(4.)))
                         .flex()
                         .items_center()
                         .justify_center()
@@ -624,7 +624,7 @@ impl Render for SwitcherView {
                     .top(lg(card.top))
                     .w(lg(card.width()))
                     .h(lg(card.height()))
-                    .rounded(px(12.))
+                    .rounded(crate::theme::corner(px(12.)))
                     .bg(if is_selected { with_alpha(theme.accent, 0.22) } else { wash })
                     .group("switcher-card")
                     // by default the pointer only lights a card up; the selection is the keys' (Discord, 2026-12-06: "while switching it
@@ -643,7 +643,7 @@ impl Render for SwitcherView {
                     .child(row)
                     // (the ring is a layer of its own: a border on the card would move its children, and the live pictures sit at
                     // the layout's positions)
-                    .child(div().absolute().top_0().left_0().size_full().rounded(px(12.)).border_2().border_color(if is_selected { theme.accent } else { transparent_black() })),
+                    .child(div().absolute().top_0().left_0().size_full().rounded(crate::theme::corner(px(12.))).border_2().border_color(if is_selected { theme.accent } else { transparent_black() })),
             );
         }
         root.into_any_element()

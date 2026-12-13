@@ -4,6 +4,8 @@
 use gpui_kit::*;
 use gpui_kit::prelude::FluentBuilder as _;
 
+use std::sync::atomic::{AtomicBool, Ordering};
+
 #[derive(Clone, Copy)]
 #[allow(dead_code)]
 pub struct Palette {
@@ -441,8 +443,8 @@ pub fn selection_pill_joined(p: &Palette, above: bool, below: bool) -> Div {
         .top(px(top))
         .bottom(px(bottom))
         .w(px(3.))
-        .when(!above, |d| d.rounded_tl(r).rounded_tr(r))
-        .when(!below, |d| d.rounded_bl(r).rounded_br(r))
+        .when(!above, |d| d.rounded_tl(crate::theme::corner(r)).rounded_tr(crate::theme::corner(r)))
+        .when(!below, |d| d.rounded_bl(crate::theme::corner(r)).rounded_br(crate::theme::corner(r)))
         .bg(p.accent)
 }
 
@@ -453,6 +455,43 @@ pub fn pill_insets(above: bool, below: bool) -> (f32, f32) {
 
 pub const RADIUS: Pixels = px(8.);
 pub const RADIUS_SM: Pixels = px(6.);
+
+/// Settings › Appearance › "Square corners": every corner the app draws is square (`true`), or as it always was (`false`).
+/// Read on every paint (an atomic load, no lock), so the switch shows at once without a restart. The toolkit's own widgets
+/// (inputs, menus, tooltips, sliders) are squared through its `Theme::radius` in `settings::apply_component_theme`, and the
+/// window frames through `rf_win::window::set_square_corners`.
+static SQUARE_CORNERS: AtomicBool = AtomicBool::new(false);
+
+pub fn set_square_corners(on: bool) {
+    SQUARE_CORNERS.store(on, Ordering::Relaxed);
+}
+
+/// Whether the user chose square corners.
+pub fn square_corners() -> bool {
+    SQUARE_CORNERS.load(Ordering::Relaxed)
+}
+
+/// Any corner radius the code asks for by hand, squared off when the user chose square corners. The one place the switch is read,
+/// so no row of the interface is left round in a square UI (and the original look stays pixel for pixel the same with it off).
+pub fn corner(radius: impl Into<Pixels>) -> Pixels {
+    if square_corners() { px(0.) } else { radius.into() }
+}
+
+/// A surface's corner radius ([`RADIUS`]), or 0 with square corners.
+pub fn radius() -> Pixels {
+    corner(RADIUS)
+}
+
+/// The small corner radius ([`RADIUS_SM`]), or 0 with square corners.
+pub fn radius_sm() -> Pixels {
+    corner(RADIUS_SM)
+}
+
+/// A circle or a pill (what `rounded_full` draws): a radius far past half the height, or 0 with square corners.
+pub fn radius_full() -> Pixels {
+    corner(px(9999.))
+}
+
 pub const ROW_H: Pixels = px(30.);
 pub const TITLEBAR_H: Pixels = px(40.);
 

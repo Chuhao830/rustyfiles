@@ -1581,7 +1581,7 @@ impl Render for MiddleIsland {
                         Some(img) => gpui_kit::img(img).size_full().into_any_element(),
                         None => div()
                             .size_full()
-                            .rounded(u(w * 0.24))
+                            .rounded(crate::theme::corner(u(w * 0.24)))
                             .bg(pal.placeholder_fill().hsla())
                             .flex()
                             .items_center()
@@ -1638,7 +1638,7 @@ impl Render for MiddleIsland {
                                     .top(u(0.0))
                                     .w(u(w))
                                     .h(u(w))
-                                    .rounded(u(w * 0.24))
+                                    .rounded(crate::theme::corner(u(w * 0.24)))
                                     .bg(plate)
                                     .flex()
                                     .flex_col()
@@ -1646,7 +1646,7 @@ impl Render for MiddleIsland {
                                     .justify_center()
                                     .child(Icon::new(glyph).size(u(w * 0.34)).text_color(ink))
                                     .child(div().text_size(u(w * 0.25)).line_height(u(w * 0.30)).font_weight(gpui::FontWeight::SEMIBOLD).text_color(ink).child(text))
-                                    .child(div().mt(u(w * 0.03)).w(u(bar)).h(u(w * 0.05)).rounded_full().bg(track).child(div().h_full().w(u(bar * fill)).rounded_full().bg(ink))),
+                                    .child(div().mt(u(w * 0.03)).w(u(bar)).h(u(w * 0.05)).rounded(crate::theme::radius_full()).bg(track).child(div().h_full().w(u(bar * fill)).rounded(crate::theme::radius_full()).bg(ink))),
                             )
                         })
                         .when_some(badge, |d, (img, side)| d.child(gpui_kit::img(img).absolute().bottom(u(0.0)).right(u(0.0)).size(u(side))))
@@ -1658,7 +1658,7 @@ impl Render for MiddleIsland {
                                     .top(u(0.0))
                                     .right(u(0.0))
                                     .size(u(r))
-                                    .rounded_full()
+                                    .rounded(crate::theme::radius_full())
                                     .bg(look::attention_dot().hsla())
                                     .border(u((r * 0.14).max(1.0)))
                                     .border_color(gpui::hsla(0., 0., 1., 0.9)),
@@ -1701,7 +1701,7 @@ impl Render for MiddleIsland {
                             };
                             let (dw, dh) = (dw * size, dh * size);
                             // the mark stays under its icon: it is the icon's child, and the icons stand on one baseline
-                            d.child(div().absolute().when(!vertical, |d| d.bottom(u(-DOT_DROP - if labels { LABEL_H } else { 0.0 })).left(u((w - dw) / 2.0)).w(u(dw)).h(u(dh))).when(vertical, |d| d.right(u(-DOT_DROP - if labels { LABEL_H } else { 0.0 })).top(u((w - dw) / 2.0)).w(u(dh)).h(u(dw))).rounded_full().bg(color))
+                            d.child(div().absolute().when(!vertical, |d| d.bottom(u(-DOT_DROP - if labels { LABEL_H } else { 0.0 })).left(u((w - dw) / 2.0)).w(u(dw)).h(u(dh))).when(vertical, |d| d.right(u(-DOT_DROP - if labels { LABEL_H } else { 0.0 })).top(u((w - dw) / 2.0)).w(u(dh)).h(u(dw))).rounded(crate::theme::radius_full()).bg(color))
                         })
                         .on_mouse_down(MouseButton::Left, cx.listener(move |me, ev: &MouseDownEvent, _, cx| me.item_pressed(ix, ev.position, cx)))
                         .on_click(cx.listener(move |me, _, _, cx| me.click(ix, cx)))
@@ -1741,7 +1741,7 @@ impl Render for MiddleIsland {
                 .absolute()
                 .when(!vertical, |d| d.left(u(pic.glass[0])).top(u(pic.glass[1])).w(u(pic.glass[2])).h(px(glass_h)))
                 .when(vertical, |d| d.top(u(pic.glass[0])).left(u(pic.glass[1])).h(u(pic.glass[2])).w(px(glass_h)))
-                .rounded(u(radius()))
+                .rounded(crate::theme::corner(u(radius())))
                 .bg(pal.fallback_fill().hsla())
         });
         div()

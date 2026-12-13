@@ -1268,7 +1268,7 @@ impl CcView {
             .flex()
             .items_center()
             .justify_center()
-            .rounded_full()
+            .rounded(crate::theme::radius_full())
             .border_2()
             .border_color(transparent_black())
             .cursor_pointer()
@@ -1280,7 +1280,7 @@ impl CcView {
     }
 
     fn card(&self, look: &Look) -> Div {
-        div().rounded(px(CARD_R)).bg(look.pal.field_fill().hsla())
+        div().rounded(crate::theme::corner(px(CARD_R))).bg(look.pal.field_fill().hsla())
     }
 
     /// One tile. Its round button is the radio's switch when the tile has a radio (`radio`), else only the tile's picture; the tile
@@ -1321,7 +1321,7 @@ impl CcView {
             .px(px(10.))
             .gap(px(10.))
             .items_center()
-            .rounded(px(CARD_R))
+            .rounded(crate::theme::corner(px(CARD_R)))
             .border_2()
             .border_color(if open { ring } else { transparent_black() })
             .bg(look.pal.field_fill().hsla())
@@ -1408,7 +1408,7 @@ impl CcView {
             let (stop, ring, hover) = (self.stop("cc-source", 0, cx), look.accent, look.pal.text().hsla());
             d.cursor_pointer()
                 .track_focus(&stop)
-                .rounded(px(4.))
+                .rounded(crate::theme::corner(px(4.)))
                 .border_1()
                 .border_color(transparent_black())
                 .focus_visible(move |s| s.border_color(ring))
@@ -1425,15 +1425,15 @@ impl CcView {
                 .right(px(12.))
                 .bottom(px(5.))
                 .h(px(3.))
-                .rounded_full()
+                .rounded(crate::theme::radius_full())
                 .bg(track)
-                .child(div().h_full().w(relative(t.fraction_at(now, s.playing).clamp(0.0, 1.0))).rounded_full().bg(fill))
+                .child(div().h_full().w(relative(t.fraction_at(now, s.playing).clamp(0.0, 1.0))).rounded(crate::theme::radius_full()).bg(fill))
         });
         let art = match &self.art {
-            Some((_, img)) => gpui_kit::img(img.clone()).size(px(56.)).rounded(px(10.)).into_any_element(),
+            Some((_, img)) => gpui_kit::img(img.clone()).size(px(56.)).rounded(crate::theme::corner(px(10.))).into_any_element(),
             None => div()
                 .size(px(56.))
-                .rounded(px(10.))
+                .rounded(crate::theme::corner(px(10.)))
                 .bg(look.pal.placeholder_fill().hsla())
                 .flex()
                 .items_center()
@@ -1452,7 +1452,7 @@ impl CcView {
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded_full()
+                .rounded(crate::theme::radius_full())
                 .border_2()
                 .border_color(transparent_black())
                 // (a button that cannot be pressed is not a keyboard stop either)
@@ -1522,7 +1522,7 @@ impl CcView {
             .h(px(crate::liquid::SL_BOX_H))
             .flex_shrink_0()
             .cursor_pointer()
-            .rounded(px(12.))
+            .rounded(crate::theme::corner(px(12.)))
             .border_1()
             .border_color(transparent_black())
             .track_focus(&focus)
@@ -1726,7 +1726,7 @@ impl CcView {
             .px(px(8.))
             .gap(px(8.))
             .items_center()
-            .rounded(px(8.))
+            .rounded(crate::theme::corner(px(8.)))
             .border_1()
             .border_color(transparent_black())
             .text_sm()
@@ -1876,7 +1876,7 @@ impl CcView {
                         .px(px(8.))
                         .flex()
                         .items_center()
-                        .rounded(px(8.))
+                        .rounded(crate::theme::corner(px(8.)))
                         .border_1()
                         .border_color(mark)
                         .bg(look.pal.hover_fill().hsla())
@@ -2046,7 +2046,7 @@ impl CcView {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .rounded_full()
+                    .rounded(crate::theme::radius_full())
                     .border_2()
                     .border_color(transparent_black())
                     .cursor_pointer()

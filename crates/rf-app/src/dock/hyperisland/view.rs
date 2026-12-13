@@ -165,7 +165,7 @@ impl Render for HyperView {
             .id("hyperisland")
             .relative()
             .size_full()
-            .child(div().absolute().left(px(cap[0])).top(px(cap[1])).w(px(cap[2])).h(px(cap[3])).rounded(px(cap[3] / 2.0)).bg(fill).bg(ink.capsule))
+            .child(div().absolute().left(px(cap[0])).top(px(cap[1])).w(px(cap[2])).h(px(cap[3])).rounded(crate::theme::corner(px(cap[3] / 2.0))).bg(fill).bg(ink.capsule))
             .text_size(px(13.))
             .text_color(ink.text)
             .track_focus(&self.focus)
@@ -212,8 +212,8 @@ impl Render for HyperView {
 
 /// The level as a line: the part that is filled in the accent colour. `None` width: it takes the room it is given.
 fn level_line(level: f32, width: Option<f32>, ink: Ink) -> Div {
-    let fill = div().h_full().rounded_full().bg(ink.accent);
-    let line = div().h(px(5.)).rounded_full().bg(ink.track);
+    let fill = div().h_full().rounded(crate::theme::radius_full()).bg(ink.accent);
+    let line = div().h(px(5.)).rounded(crate::theme::radius_full()).bg(ink.track);
     match width {
         Some(w) => line.w(px(w)).child(fill.w(px(w * level.clamp(0.0, 1.0)))),
         None => line.flex_1().min_w(px(40.)).child(fill.w(relative(level.clamp(0.0, 1.0)))),
@@ -224,7 +224,7 @@ fn level_line(level: f32, width: Option<f32>, ink: Ink) -> Div {
 /// number at its end (the volume, the brightness), or its words, centred; the activity before it as a small circle at the end.
 fn capsule(a: &Activity, minimal: Option<&Activity>, ink: Ink) -> AnyElement {
     let (main, second, level) = words_of(a);
-    let plate = div().size(px(24.)).flex_shrink_0().rounded_full().bg(ink.accent.opacity(0.20)).flex().items_center().justify_center().child(Icon::new(icon_of(a)).size(px(13.)).text_color(ink.accent));
+    let plate = div().size(px(24.)).flex_shrink_0().rounded(crate::theme::radius_full()).bg(ink.accent.opacity(0.20)).flex().items_center().justify_center().child(Icon::new(icon_of(a)).size(px(13.)).text_color(ink.accent));
     let mut row = h_flex().size_full().pl(px(6.)).pr(px(14.)).gap(px(10.)).items_center().justify_center().child(plate);
     row = match level {
         Some(l) => row.child(level_line(l, None, ink)).child(div().w(px(36.)).flex_shrink_0().text_right().font_weight(FontWeight::SEMIBOLD).child(main)),
@@ -240,7 +240,7 @@ fn capsule(a: &Activity, minimal: Option<&Activity>, ink: Ink) -> AnyElement {
         ),
     };
     row.children(minimal.map(|m| {
-        div().size(px(22.)).flex_shrink_0().rounded_full().bg(ink.track).flex().items_center().justify_center().child(Icon::new(icon_of(m)).size(px(11.)).text_color(ink.quiet))
+        div().size(px(22.)).flex_shrink_0().rounded(crate::theme::radius_full()).bg(ink.track).flex().items_center().justify_center().child(Icon::new(icon_of(m)).size(px(11.)).text_color(ink.quiet))
     }))
     .into_any_element()
 }
@@ -252,7 +252,7 @@ fn expanded(a: &Activity, ink: Ink, cx: &mut Context<HyperView>) -> AnyElement {
         .gap(px(10.))
         .items_center()
         .justify_center()
-        .child(div().size(px(32.)).flex_shrink_0().rounded_full().bg(ink.accent.opacity(0.18)).flex().items_center().justify_center().child(Icon::new(icon_of(a)).size(px(17.)).text_color(ink.accent)))
+        .child(div().size(px(32.)).flex_shrink_0().rounded(crate::theme::radius_full()).bg(ink.accent.opacity(0.18)).flex().items_center().justify_center().child(Icon::new(icon_of(a)).size(px(17.)).text_color(ink.accent)))
         .child(
             v_flex()
                 .min_w_0()
@@ -264,7 +264,7 @@ fn expanded(a: &Activity, ink: Ink, cx: &mut Context<HyperView>) -> AnyElement {
         div()
             .id(id)
             .size(px(d))
-            .rounded_full()
+            .rounded(crate::theme::radius_full())
             .flex()
             .items_center()
             .justify_center()

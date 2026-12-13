@@ -55,7 +55,7 @@ impl StartView {
             }
             rows = rows.child(line);
         }
-        div().size(px(logical)).p(px(pad)).rounded(px(logical / 4.5)).bg(pal.hover_fill().hsla()).child(rows).into_any_element()
+        div().size(px(logical)).p(px(pad)).rounded(crate::theme::corner(px(logical / 4.5))).bg(pal.hover_fill().hsla()).child(rows).into_any_element()
     }
 
     /// A folder's tile in the grid (as an app's tile: the square, the name under it).
@@ -74,7 +74,7 @@ impl StartView {
             .items_center()
             .pt(px(12.))
             .gap(px(6.))
-            .rounded(px(8.))
+            .rounded(crate::theme::corner(px(8.)))
             .cursor_pointer()
             .when(selected, |d| d.bg(sel_fill).child(theme::selection_pill(&theme)))
             .when(!selected, |d| d.hover(move |s| s.bg(hover)))
@@ -217,7 +217,7 @@ impl StartView {
                         .items_center()
                         .pt(px(12.))
                         .gap(px(6.))
-                        .rounded(px(8.))
+                        .rounded(crate::theme::corner(px(8.)))
                         .cursor_pointer()
                         .hover(move |s| s.bg(hover))
                         .child(icon)
@@ -255,7 +255,7 @@ impl StartView {
             .top(px(y))
             .w(px(w))
             .p(px(FOLDER_PAD))
-            .rounded(theme::RADIUS)
+            .rounded(crate::theme::radius())
             .bg(fill)
             .border_1()
             .border_color(border)
