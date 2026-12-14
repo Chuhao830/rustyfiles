@@ -346,8 +346,8 @@ const DU_HUES: [f32; 12] = [6., 32., 52., 96., 140., 172., 196., 220., 244., 268
 /// A folder's own colour: its hue, lightened a step for each level below it and a little for files, so nesting reads without
 /// shading anything (no gradient, no raised look: one flat colour a tile).
 fn folder_color(hue: f32, dark: bool, depth: u8, is_file: bool, lit: bool, head: bool) -> Hsla {
-    let mut l = if dark { 0.38 } else { 0.72 };
-    let mut sat = if dark { 0.50 } else { 0.45 };
+    let mut l: f32 = if dark { 0.38 } else { 0.72 };
+    let mut sat: f32 = if dark { 0.50 } else { 0.45 };
     l += 0.04 * f32::from(depth.min(3));
     if is_file {
         l += 0.06;
