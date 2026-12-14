@@ -1,11 +1,13 @@
-<!-- rustyfiles logo, 16-24 px version: dark folder with an ember bolt (bolt: Lucide "zap", ISC). Source of tools/make_icon.py -->
+<!-- rustyfiles logo, 16-24 px version: dark folder with an ember bolt (bolt: Lucide "zap", ISC). Source of tools/make_icon.py.
+     The body is lighter and the bolt larger than the 32 px and up logo: on a dark taskbar the smaller one read as a blank
+     square. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.00 -53.09 1027.28 1027.28">
   <defs>
     <linearGradient id="backd1201" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="801">
-      <stop offset="0" stop-color="#4a4a4f"/><stop offset="1" stop-color="#1c1c1f"/>
+      <stop offset="0" stop-color="#5e5e67"/><stop offset="1" stop-color="#26262b"/>
     </linearGradient>
     <linearGradient id="frontd1201" gradientUnits="userSpaceOnUse" x1="0" y1="159" x2="0" y2="800">
-      <stop offset="0" stop-color="#2c2c31"/><stop offset="1" stop-color="#050506"/>
+      <stop offset="0" stop-color="#3b3b43"/><stop offset="1" stop-color="#121215"/>
     </linearGradient>
     <linearGradient id="boltd1201" gradientUnits="userSpaceOnUse" x1="430" y1="222" x2="600" y2="737">
       <stop offset="0" stop-color="#ffd2a6"/><stop offset="1" stop-color="#ff6a1a"/>
@@ -28,5 +30,5 @@
   <path d="M129.37 159.36l768.54 0c70.55,0 128.09,57.54 128.09,128.09l0 504.27c0,70.55 -57.54,128.09 -128.09,128.09l-768.54 0c-70.55,0 -128.09,-57.54 -128.09,-128.09l0 -504.27c0,-70.55 57.54,-128.09 128.09,-128.09z" fill="url(#frontd1201)"/>
   
   <path d="M129.37 159.36l768.54 0c70.55,0 128.09,57.54 128.09,128.09l0 504.27c0,70.55 -57.54,128.09 -128.09,128.09l-768.54 0c-70.55,0 -128.09,-57.54 -128.09,-128.09l0 -504.27c0,-70.55 57.54,-128.09 128.09,-128.09z" fill="none" stroke="url(#rimd1201)" stroke-width="5"/>
-  <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" transform="translate(165.0 191.5) scale(29)" fill="url(#boltzd1201)"/>
+  <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" transform="translate(141 168) scale(31)" fill="url(#boltzd1201)"/>
 </svg>

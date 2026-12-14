@@ -939,6 +939,9 @@ pub struct Settings {
     /// The one-time move from the glass backdrop to acrylic (`migrate`) has been looked at: the glass hides its windows from every
     /// screenshot, recording and screen share, and acrylic does not.
     pub acrylic_offered: bool,
+    /// The one-time turn of the season's decorations off (`migrate`) has been made: snow on the Dock's islands and frost in the
+    /// search fields read as speckles over the window, so this build starts without them (the switch turns them back on).
+    pub seasonal_off_offered: bool,
     /// The user's own programs for kinds of files (Settings > File types; `rf_core::openrules`): the first program of a list opens
     /// such a file on a double click, all of them stand first under "Open with". Only rustyfiles follows them.
     pub open_rules: Vec<rf_core::openrules::OpenRule>,
@@ -1810,6 +1813,7 @@ impl Default for Settings {
             square_corners: true,
             square_corners_offered: false,
             acrylic_offered: false,
+            seasonal_off_offered: false,
             open_rules: Vec::new(),
             open_packaged_alone: false,
             run_in_background: true,
@@ -2491,6 +2495,14 @@ impl Settings {
                 self.backdrop = BackdropPref::Acrylic;
             }
             self.acrylic_offered = true;
+        }
+        // the season's decorations (snow, frost) are off in this build: a file that carries them on is turned off once, so the
+        // window does not come up speckled with them; turning the switch back on is kept.
+        if !self.seasonal_off_offered {
+            if self.seasonal_decor {
+                self.seasonal_decor = false;
+            }
+            self.seasonal_off_offered = true;
         }
         if !self.square_corners_offered {
             if !self.square_corners {
