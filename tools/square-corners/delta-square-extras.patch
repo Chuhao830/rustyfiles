@@ -1,0 +1,103 @@
+diff --git a/crates/rf-app/src/glass.rs b/crates/rf-app/src/glass.rs
+index 8e1186b9..515ff6d8 100644
+--- a/crates/rf-app/src/glass.rs
++++ b/crates/rf-app/src/glass.rs
+@@ -138,12 +138,14 @@ pub(crate) fn shape_spec(shape: LensShape, key: u64, rect: [f32; 4], clip: [f32;
+         return None;
+     }
+     let (rect, radius) = match shape {
+-        LensShape::Row => (rect, (rect[3] / 2.0).min(LENS_MAX_RADIUS)),
++        // (square corners: the lens is a straight band here too — it was the one rounded piece the switch did not reach, because the pill
++        // is drawn by the glass engine, not by GPUI)
++        LensShape::Row => (rect, if crate::theme::square_corners() { 0.0 } else { (rect[3] / 2.0).min(LENS_MAX_RADIUS) }),
+         LensShape::Tab { radius } => {
+             if !radius.is_finite() {
+                 return None;
+             }
+-            let r = radius.clamp(0.0, TAB_MAX_RADIUS).min(rect[2] / 2.0);
++            let r = if crate::theme::square_corners() { 0.0 } else { radius.clamp(0.0, TAB_MAX_RADIUS).min(rect[2] / 2.0) };
+             ([rect[0], rect[1], rect[2], rect[3] + r], r)
+         }
+         LensShape::Circle => {
+diff --git a/crates/rf-app/src/lib.rs b/crates/rf-app/src/lib.rs
+index 05b55558..92f5eb81 100644
+--- a/crates/rf-app/src/lib.rs
++++ b/crates/rf-app/src/lib.rs
+@@ -238,7 +238,8 @@ pub(crate) enum DialogReg {
+ /// instead, is removed. Returns whether the registration changed.
+ pub(crate) fn dialog_registration(mode: DialogReg) -> anyhow::Result<bool> {
+     use rf_win::dialog_reg as reg;
+-    let root = PathBuf::from(std::env::var_os("LOCALAPPDATA").ok_or_else(|| anyhow::anyhow!("no LOCALAPPDATA"))?).join("rustyfiles").join("dialog");
++    // the portable copy keeps its copy of the DLL in its own folder too (`<root>\data\dialog`), like its settings
++    let root = crate::settings::local_data_dir().ok_or_else(|| anyhow::anyhow!("no data folder"))?.join("dialog");
+     // nothing of ours registered and no copies kept: nothing to follow, and no folder is made (issue 657: the portable copy made
+     // %LocalAppData%\rustyfiles at every start)
+     if mode == DialogReg::Follow && !root.exists() && !reg::any_ours(reg::CLASSES) {
+diff --git a/crates/rf-app/src/settings.rs b/crates/rf-app/src/settings.rs
+index 7b551e9c..03431c6f 100644
+--- a/crates/rf-app/src/settings.rs
++++ b/crates/rf-app/src/settings.rs
+@@ -934,6 +934,8 @@ pub struct Settings {
+     /// Read at paint time through `crate::theme::corner`, the toolkit's own widgets through its `Theme::radius`, and the window
+     /// frames through `rf_win::window::set_square_corners` — one switch for the whole app, no restart.
+     pub square_corners: bool,
++    /// The one-time turn of "square corners" to on for a file that still carries the rounded default (`migrate`) has been made.
++    pub square_corners_offered: bool,
+     /// The user's own programs for kinds of files (Settings > File types; `rf_core::openrules`): the first program of a list opens
+     /// such a file on a double click, all of them stand first under "Open with". Only rustyfiles follows them.
+     pub open_rules: Vec<rf_core::openrules::OpenRule>,
+@@ -1801,8 +1803,9 @@ impl Default for Settings {
+             hidden_drives: Vec::new(),
+             hidden_places: Vec::new(),
+             accent_color: String::new(),
+-            // off: the rounded corners the app always had
+-            square_corners: false,
++            // on: this build opens square; the switch brings the rounded corners back
++            square_corners: true,
++            square_corners_offered: false,
+             open_rules: Vec::new(),
+             open_packaged_alone: false,
+             run_in_background: true,
+@@ -2473,6 +2476,15 @@ impl Settings {
+ 
+     /// Brings settings written by older versions up to date.
+     fn migrate(&mut self) {
++        // This build opens square by default. A file saved by an earlier build of this fork carries the `false` its rounded default
++        // wrote into it, so the look would never change on an update; the switch is turned on once here, and turning it back off in
++        // the settings is kept.
++        if !self.square_corners_offered {
++            if !self.square_corners {
++                self.square_corners = true;
++            }
++            self.square_corners_offered = true;
++        }
+         // older files: "restore_session = false" means "start with a new tab"
+         if !self.restore_session && self.startup == StartupPref::Continue {
+             self.startup = StartupPref::NewTab;
+@@ -2931,16 +2943,18 @@ mod tests {
+         assert_eq!(back.pinned, Some(vec![url]), "{text}");
+     }
+ 
+-    /// A settings file written before the switch existed has no `square_corners` key: it keeps the rounded look it had, and a choice
+-    /// made here survives a save and a load.
++    /// This build opens square: a settings file without the key does too, a file from an earlier build that still carries the
++    /// rounded default is turned on once, and a choice made here survives a save and a load.
+     #[test]
+-    fn square_corners_default_to_off_and_survive_a_save() {
++    fn square_corners_open_default_and_survive_a_save() {
+         let old = Settings::parse_migrated("theme = \"dark\"\n").unwrap();
+-        assert!(!old.square_corners, "an old file keeps the corners it always had");
+-        let s = Settings { square_corners: true, ..Settings::default() };
+-        let text = toml::to_string(&s).unwrap();
+-        assert!(text.contains("square_corners = true"), "{text}");
+-        assert!(Settings::parse_migrated(&text).unwrap().square_corners);
++        assert!(old.square_corners, "a file without the key opens square");
++        let rounded = Settings::parse_migrated("square_corners = false\n").unwrap();
++        assert!(rounded.square_corners, "the old rounded default is turned on once");
++        let off = Settings { square_corners: false, square_corners_offered: true, ..Settings::default() };
++        let text = toml::to_string(&off).unwrap();
++        assert!(text.contains("square_corners = false"), "{text}");
++        assert!(!Settings::parse_migrated(&text).unwrap().square_corners, "a choice survives");
+     }
+ 
+     #[test]

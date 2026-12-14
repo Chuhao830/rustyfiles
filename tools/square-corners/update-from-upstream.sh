@@ -8,6 +8,7 @@ set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="${REPO:-$here/rustyfiles}"
 patch="$here/core-square-corners.patch"
+delta="$here/delta-square-extras.patch"
 normal="$here/normalize_corners.py"
 
 [ -d "$REPO" ] || { echo "× 找不到仓库：$REPO"; exit 1; }
@@ -34,6 +35,12 @@ fi
 
 echo "→ 重新生成圆角改写"
 "$PY" "$normal" .
+
+echo "→ 打附加补丁（默认直角、便携数据、镜片直角）"
+if [ -f "$delta" ] && ! git apply --3way "$delta"; then
+  echo "附加补丁冲突，手工合并：git apply --reject $delta，改完 .rej 后 git add -A"
+  exit 2
+fi
 
 echo "→ 提交"
 git add -A

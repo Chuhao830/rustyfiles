@@ -17,6 +17,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $patch  = Join-Path $PSScriptRoot "core-square-corners.patch"
+$delta  = Join-Path $PSScriptRoot "delta-square-extras.patch"
 $normal = Join-Path $PSScriptRoot "normalize_corners.py"
 
 function Fail($msg) { Write-Host "`n× $msg" -ForegroundColor Red; exit 1 }
@@ -51,6 +52,12 @@ if ($LASTEXITCODE -ne 0) {
 
 Write-Host "→ 重新生成圆角改写并补翻译" -ForegroundColor Cyan
 python $normal .
+
+if (Test-Path $delta) {
+    Write-Host "→ 打附加补丁（默认直角、便携数据、镜片直角）" -ForegroundColor Cyan
+    git apply --3way $delta
+    if ($LASTEXITCODE -ne 0) { Fail "附加补丁有冲突：手工合并（git apply --reject $delta，改 .rej）后重跑" }
+}
 
 Write-Host "→ 提交" -ForegroundColor Cyan
 git add -A
