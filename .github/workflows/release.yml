@@ -9,6 +9,8 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  # (this fork only: a release can also be started by hand on a tag ref)
+  workflow_dispatch:
 
 permissions:
   contents: write
