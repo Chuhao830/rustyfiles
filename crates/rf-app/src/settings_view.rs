@@ -2945,6 +2945,13 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             ),
         )),
         (ag(AppearanceGroup::Theme), accent_card(p, s)),
+        (ag(AppearanceGroup::Theme), card(
+            p,
+            L::ChartPie,
+            t!("Disk kullanımında klasöre göre renk"),
+            Some(t!("Disk kullanımı haritasında her klasör kendi rengini alır, altındaki öğeler aynı rengin açığıyla çizilir. Kapalıyken klasörler gri kalır, dosyalar türüne göre renklenir (özgün görünüm).")),
+            sw("du-folder-colors", p, s.du_folder_colors, |s, v| s.du_folder_colors = v),
+        )),
         (ag(AppearanceGroup::Tabs), card(
             p,
             L::AppWindow,

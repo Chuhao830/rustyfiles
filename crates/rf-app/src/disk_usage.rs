@@ -339,6 +339,46 @@ fn build_cells(t: &DiskTree, m: Metric, kids: &[u32], w: f32, h: f32) -> Vec<Cel
     out
 }
 
+/// The hues the "colour by folder" treemap hands out, in order: red, orange, amber, green, teal, cyan, blue, indigo, violet,
+/// purple, and back through two pinks. Twelve apart enough to be told apart at a glance, none of them the accent orange.
+const DU_HUES: [f32; 12] = [6., 32., 52., 96., 140., 172., 196., 220., 244., 268., 296., 330.];
+
+/// A folder's own colour: its hue, lightened a step for each level below it and a little for files, so nesting reads without
+/// shading anything (no gradient, no raised look: one flat colour a tile).
+fn folder_color(hue: f32, dark: bool, depth: u8, is_file: bool, lit: bool, head: bool) -> Hsla {
+    let mut l = if dark { 0.38 } else { 0.72 };
+    let mut sat = if dark { 0.50 } else { 0.45 };
+    l += 0.04 * f32::from(depth.min(3));
+    if is_file {
+        l += 0.06;
+        sat += 0.05;
+    }
+    if head {
+        l -= 0.06;
+    }
+    if lit {
+        l += 0.06;
+        sat += 0.06;
+    }
+    hsla(hue / 360., sat.clamp(0.18, 0.85), l.clamp(0.12, 0.92), if lit { 1.0 } else { 0.95 })
+}
+
+/// The child of `cur` a tile belongs to, and how many levels below it the tile sits (0 for that child itself).
+fn top_folder(t: &DiskTree, cur: u32, id: u32) -> (u32, u8) {
+    let (mut top, mut depth) = (id, 0u8);
+    while let Some(p) = t.parent(top) {
+        if p == cur {
+            break;
+        }
+        top = p;
+        depth = depth.saturating_add(1);
+        if depth > 8 {
+            break;
+        }
+    }
+    (top, depth)
+}
+
 fn category_of(t: &DiskTree, id: u32) -> icons::Category {
     if t.is_dir(id) {
         return icons::Category::Folder;
@@ -542,6 +582,10 @@ impl Render for DiskUsageView {
         let hover = self.hover;
         let selected = self.selected;
         let dark = p.dark;
+        let cur = self.cur;
+        let by_folder = cx.try_global::<crate::settings::Settings>().map_or(true, |s| s.du_folder_colors);
+        // the current folder's children, by the place they take in the list: a tile's hue comes from the one it sits in
+        let tops: std::collections::HashMap<u32, usize> = self.kids.iter().enumerate().map(|(i, &k)| (k, i)).collect();
         let folder_bg = if dark { hsla(0., 0., 1., 0.07) } else { hsla(0., 0., 0., 0.06) };
         let folder_head = if dark { hsla(0., 0., 1., 0.12) } else { hsla(0., 0., 0., 0.10) };
         let cells: Vec<(u32, Rect, bool, bool)> = self.layout(aw, ah).iter().map(|c| (c.id, c.rect, c.head, c.nested)).collect();
@@ -555,7 +599,12 @@ impl Render for DiskUsageView {
             let is_dir = t.is_dir(id);
             let cat = category_of(t, id);
             let lit = hover == Some(id) || selected == Some(id);
-            let base = if is_dir {
+            let base = if by_folder {
+                // the folder a tile sits in gives the hue: everything under it is a lighter step of the same colour
+                let (top, depth) = top_folder(t, cur, id);
+                let hue = DU_HUES[tops.get(&top).copied().unwrap_or(0) % DU_HUES.len()];
+                folder_color(hue, dark, depth, !is_dir, lit, head)
+            } else if is_dir {
                 if head { folder_head } else { folder_bg }
             } else {
                 let mut c = theme::kind_color(cat, dark);
@@ -596,7 +645,14 @@ impl Render for DiskUsageView {
                 .on_mouse_down(MouseButton::Middle, cx.listener(move |v, _, _, cx| v.open_in_new_tab(id, cx)));
             // a folder's body sits behind its children: only its strip and the empty part take
             // clicks, which is the same folder either way
-            let label_color = if is_dir { p.text } else { gpui::white() };
+            let label_color = if by_folder {
+                // a coloured tile: dark text on the light theme's pastels, white on the dark theme's saturated ones
+                if dark { gpui::white() } else { p.text }
+            } else if is_dir {
+                p.text
+            } else {
+                gpui::white()
+            };
             let weight = t.weight(id, metric);
             let share = t.parent(id).map(|up| t.weight(up, metric)).and_then(|whole| share_text(weight, whole));
             // a folder shows its size and share after its name as far as they fit, the share first to go (issue 1217); the strip is

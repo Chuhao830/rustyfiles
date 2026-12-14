@@ -1,6 +1,8 @@
 //! English translations: (Turkish source string, English). Generated table; keep keys unique.
 
 pub const EN: &[(&str, &str)] = &[
+    ("Disk kullanımında klasöre göre renk", "Colour the disk usage map by folder"),
+    ("Disk kullanımı haritasında her klasör kendi rengini alır, altındaki öğeler aynı rengin açığıyla çizilir. Kapalıyken klasörler gri kalır, dosyalar türüne göre renklenir (özgün görünüm).", "Each folder in the disk usage map takes a colour of its own, and what is inside it a lighter shade of the same colour. Off, folders stay grey and files take their kind's colour (the original look)."),
     ("Sistem özniteliği", "System attribute"),
     ("Aranacak metin", "Text to find"),
     ("Yerine yazılacak", "Replace with"),
