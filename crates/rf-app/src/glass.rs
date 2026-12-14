@@ -138,12 +138,14 @@ pub(crate) fn shape_spec(shape: LensShape, key: u64, rect: [f32; 4], clip: [f32;
         return None;
     }
     let (rect, radius) = match shape {
-        LensShape::Row => (rect, (rect[3] / 2.0).min(LENS_MAX_RADIUS)),
+        // (square corners: the lens is a straight band here too — it was the one rounded piece the switch did not reach, because the pill
+        // is drawn by the glass engine, not by GPUI)
+        LensShape::Row => (rect, if crate::theme::square_corners() { 0.0 } else { (rect[3] / 2.0).min(LENS_MAX_RADIUS) }),
         LensShape::Tab { radius } => {
             if !radius.is_finite() {
                 return None;
             }
-            let r = radius.clamp(0.0, TAB_MAX_RADIUS).min(rect[2] / 2.0);
+            let r = if crate::theme::square_corners() { 0.0 } else { radius.clamp(0.0, TAB_MAX_RADIUS).min(rect[2] / 2.0) };
             ([rect[0], rect[1], rect[2], rect[3] + r], r)
         }
         LensShape::Circle => {
