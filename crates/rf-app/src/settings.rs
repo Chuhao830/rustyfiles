@@ -936,6 +936,9 @@ pub struct Settings {
     pub square_corners: bool,
     /// The one-time turn of "square corners" to on for a file that still carries the rounded default (`migrate`) has been made.
     pub square_corners_offered: bool,
+    /// The one-time move from the glass backdrop to acrylic (`migrate`) has been looked at: the glass hides its windows from every
+    /// screenshot, recording and screen share, and acrylic does not.
+    pub acrylic_offered: bool,
     /// The user's own programs for kinds of files (Settings > File types; `rf_core::openrules`): the first program of a list opens
     /// such a file on a double click, all of them stand first under "Open with". Only rustyfiles follows them.
     pub open_rules: Vec<rf_core::openrules::OpenRule>,
@@ -1806,6 +1809,7 @@ impl Default for Settings {
             // on: this build opens square; the switch brings the rounded corners back
             square_corners: true,
             square_corners_offered: false,
+            acrylic_offered: false,
             open_rules: Vec::new(),
             open_packaged_alone: false,
             run_in_background: true,
@@ -2479,6 +2483,15 @@ impl Settings {
         // This build opens square by default. A file saved by an earlier build of this fork carries the `false` its rounded default
         // wrote into it, so the look would never change on an update; the switch is turned on once here, and turning it back off in
         // the settings is kept.
+        // HyperGlass keeps its windows out of every capture of the screen (WDA_EXCLUDEFROMCAPTURE) unless Windows 11 24H2 allows a
+        // capture session, so a glass window is in no screenshot, recording or screen share. This build starts on acrylic instead:
+        // the same frosted look from the system, which is captured like any other window. Choosing glass again is kept.
+        if !self.acrylic_offered {
+            if self.backdrop == BackdropPref::Glass {
+                self.backdrop = BackdropPref::Acrylic;
+            }
+            self.acrylic_offered = true;
+        }
         if !self.square_corners_offered {
             if !self.square_corners {
                 self.square_corners = true;
