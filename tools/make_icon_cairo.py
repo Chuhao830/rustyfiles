@@ -10,6 +10,7 @@ Lanczos, so it runs where no browser is installed:
 """
 import io
 import os
+import struct
 
 import cairosvg
 from PIL import Image
@@ -27,10 +28,46 @@ def render(svg, size):
     return Image.open(io.BytesIO(png)).convert("RGBA").resize((size, size), Image.LANCZOS)
 
 
+def dib(image):
+    """One 32-bit bitmap as Windows reads it in an .ico (BGRA rows bottom up, then the 1-bit mask).
+
+    Pillow writes every size of an .ico as PNG. Explorer, the taskbar and the notification area take a PNG of 256 px, and
+    older paths want a bitmap, so 128 px and down are written as bitmaps here, as the logo shipped before did."""
+    w, h = image.size
+    rows = bytearray()
+    px = image.load()
+    for y in range(h - 1, -1, -1):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            rows += bytes((b, g, r, a))
+    mask_row = ((w + 31) // 32) * 4
+    mask = bytes(mask_row * h)
+    header = struct.pack("<IiiHHIIiiII", 40, w, h * 2, 1, 32, 0, len(rows) + len(mask), 0, 0, 0, 0)
+    return header + bytes(rows) + mask
+
+
+def write_ico(images, path, png_from=256):
+    entries, blobs = [], bytearray()
+    offset = 6 + 16 * len(images)
+    for image in images:
+        size = image.size[0]
+        blob = None
+        if size >= png_from:
+            buf = io.BytesIO()
+            image.save(buf, format="PNG")
+            blob = buf.getvalue()
+        else:
+            blob = dib(image)
+        entries.append(struct.pack("<BBBBHHII", size % 256, size % 256, 0, 0, 1, 32, len(blob), offset + len(blobs)))
+        blobs += blob
+    with open(path, "wb") as f:
+        f.write(struct.pack("<HHH", 0, 1, len(images)) + b"".join(entries) + bytes(blobs))
+
+
 def main():
     images = [render(SMALL if s <= SMALL_MAX else BIG, s) for s in SIZES]
     images[-1].save(os.path.join(ASSETS, "rustyfiles.png"))
-    images[-1].save(os.path.join(ASSETS, "rustyfiles.ico"), sizes=[(s, s) for s in SIZES])
+    write_ico(images, os.path.join(ASSETS, "rustyfiles.ico"))
     print("rustyfiles.ico and rustyfiles.png written:", ", ".join(f"{s}px" for s in SIZES))
 
 
