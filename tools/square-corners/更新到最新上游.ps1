@@ -18,6 +18,7 @@ param(
 $ErrorActionPreference = "Stop"
 $patch  = Join-Path $PSScriptRoot "core-square-corners.patch"
 $delta  = Join-Path $PSScriptRoot "delta-square-extras.patch"
+$brand  = Join-Path $PSScriptRoot "branding-square.patch"
 $normal = Join-Path $PSScriptRoot "normalize_corners.py"
 
 function Fail($msg) { Write-Host "`n× $msg" -ForegroundColor Red; exit 1 }
@@ -57,6 +58,12 @@ if (Test-Path $delta) {
     Write-Host "→ 打附加补丁（默认直角、便携数据、镜片直角）" -ForegroundColor Cyan
     git apply --3way $delta
     if ($LASTEXITCODE -ne 0) { Fail "附加补丁有冲突：手工合并（git apply --reject $delta，改 .rej）后重跑" }
+}
+
+if (Test-Path $brand) {
+    Write-Host "→ 打品牌补丁（季节装饰文案、小尺寸图标）" -ForegroundColor Cyan
+    git apply --3way $brand
+    if ($LASTEXITCODE -ne 0) { Fail "品牌补丁有冲突：手工合并（git apply --reject $brand，改 .rej）后重跑" }
 }
 
 Write-Host "→ 提交" -ForegroundColor Cyan

@@ -9,6 +9,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="${REPO:-$here/rustyfiles}"
 patch="$here/core-square-corners.patch"
 delta="$here/delta-square-extras.patch"
+branding="$here/branding-square.patch"
 normal="$here/normalize_corners.py"
 
 [ -d "$REPO" ] || { echo "× 找不到仓库：$REPO"; exit 1; }
@@ -39,6 +40,12 @@ echo "→ 重新生成圆角改写"
 echo "→ 打附加补丁（默认直角、便携数据、镜片直角）"
 if [ -f "$delta" ] && ! git apply --3way "$delta"; then
   echo "附加补丁冲突，手工合并：git apply --reject $delta，改完 .rej 后 git add -A"
+  exit 2
+fi
+
+echo "→ 打品牌补丁（季节装饰文案、小尺寸图标）"
+if [ -f "$branding" ] && ! git apply --3way "$branding"; then
+  echo "品牌补丁冲突，手工合并：git apply --reject $branding，改完 .rej 后 git add -A"
   exit 2
 fi
 
